@@ -1,977 +1,1130 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fb">
-<title>Code-to-Video · 方向一高清视频对比看板</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Code-to-Video 教学动画生成 · 在线高清演示与评测看板</title>
 <style>
-:root {
-  color-scheme: light;
-  --bg: #f5f7fb;
-  --paper: #ffffff;
-  --text: #141e36;
-  --muted: #5a6882;
-  --line: #dee5ef;
-  --chip: #edf2fa;
-  --blue: #3053d7;
-  --tint: #eaf0ff;
-  --shade: #d7e6ff;
-  --green: #059669;
-  --green-bg: #e7f8f2;
-  --red: #dc2626;
-  --red-bg: #fef2f2;
-  --amber: #b45309;
-  --amber-bg: #fffbeb;
-  --shadow: 0 4px 18px rgba(23, 55, 101, 0.05);
-  --top: rgba(245, 247, 251, 0.94);
-}
-:root.dark {
-  color-scheme: dark;
-  --bg: #0e1421;
-  --paper: #171f30;
-  --text: #f1f5ff;
-  --muted: #a5b2cd;
-  --line: #2d3a54;
-  --chip: #222e45;
-  --blue: #8da9ff;
-  --tint: #202d4f;
-  --shade: #25365e;
-  --green: #34d399;
-  --green-bg: #0f3229;
-  --red: #f87171;
-  --red-bg: #3b1920;
-  --amber: #fbbf24;
-  --amber-bg: #382a10;
-  --shadow: none;
-  --top: rgba(14, 20, 33, 0.94);
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-main, nav { width: min(94%, 1520px); margin: 0 auto; }
-h1, h2, h3, p, figure { margin: 0; }
-a { color: inherit; text-decoration: none; }
-button, select {
-  color: inherit;
-  font: inherit;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  min-height: 34px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 550;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  transition: all 0.15s;
-}
-button:hover, select:hover { border-color: var(--blue); color: var(--blue); }
-button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
-button.primary:hover { filter: brightness(1.08); color: #fff; }
-button.active { background: var(--tint); color: var(--blue); border-color: var(--blue); }
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #273449;
+    --border-strong: #3b4b63;
+    --text: #f1f5f9;
+    --text-2: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --accent-border: rgba(96, 165, 250, 0.35);
+    --green: #34d399;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --green-border: rgba(52, 211, 153, 0.35);
+    --amber: #fbbf24;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --amber-border: rgba(251, 191, 36, 0.35);
+    --red: #f87171;
+    --red-soft: rgba(239, 68, 68, 0.14);
+    --red-border: rgba(248, 113, 113, 0.35);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
 
-/* Top Nav */
-header.topbar {
-  position: sticky; top: 0; z-index: 20;
-  background: var(--top);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
-}
-nav { height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 760; letter-spacing: -0.4px; }
-.brand-dot { width: 28px; height: 28px; border-radius: 8px; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
-.nav-links { display: flex; align-items: center; gap: 20px; font-size: 13.5px; font-weight: 550; }
-.nav-links a:hover { color: var(--blue); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* Hero */
-.hero {
-  margin-top: 22px;
-  padding: clamp(24px, 3vw, 44px);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: linear-gradient(108deg, var(--paper) 34%, var(--tint) 78%, var(--shade));
-  box-shadow: var(--shadow);
-}
-.kicker {
-  font-size: 12px; font-weight: 700; letter-spacing: 1.4px; color: var(--blue);
-  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;
-}
-.kicker::before { content: ""; width: 22px; height: 2px; background: currentColor; }
-.hero h1 { font-size: clamp(24px, 2.7vw, 38px); line-height: 1.25; letter-spacing: -0.8px; margin-bottom: 12px; }
-.hero h1 span { color: var(--blue); }
-.hero p { color: var(--muted); font-size: 15px; max-width: 60em; line-height: 1.75; }
+  /* Top Nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1280px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 999px;
+    background: linear-gradient(135deg, #2563eb, #10b981);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nav-links a, .theme-btn {
+    font-size: 13.5px; font-weight: 500; color: var(--text-2); text-decoration: none;
+    padding: 6px 12px; border-radius: 8px; transition: all 0.15s ease;
+    border: 1px solid transparent; background: transparent; cursor: pointer; font-family: inherit;
+  }
+  .nav-links a:hover, .theme-btn:hover { background: var(--surface-2); color: var(--text); }
+  .nav-links a.ext-link { border-color: var(--border); }
+  .theme-btn { border-color: var(--border); margin-left: 4px; }
 
-/* Stat Cards */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin: 16px 0 28px;
-}
-.stat {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 18px 20px;
-  box-shadow: var(--shadow);
-}
-.stat b { font-size: 30px; letter-spacing: -0.8px; color: var(--blue); display: block; line-height: 1.2; }
-.stat.green b { color: var(--green); }
-.stat strong { display: block; font-size: 14px; margin-top: 4px; }
-.stat small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  /* Container */
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
 
-/* Section Headings */
-.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 30px 0 14px; }
-.sec-head h2 { font-size: 21px; letter-spacing: -0.4px; }
-.sec-head p { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
+  /* Hero */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px 34px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 28px;
+  }
+  .hero-badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+  }
+  .pill.green { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+  .pill.red { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+  .pill.neutral { background: var(--surface-2); color: var(--text-2); border-color: var(--border); }
 
-/* Video Case Cards (Studio Grade) */
-.case-card {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-  margin-bottom: 24px;
-  overflow: hidden;
-}
-.case-head {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.case-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.case-title-wrap h3 { font-size: 17px; font-weight: 700; }
-.tag {
-  display: inline-flex; align-items: center;
-  padding: 2px 9px; border-radius: 7px;
-  font-size: 12px; font-weight: 600;
-  background: var(--tint); color: var(--blue);
-}
-.tag.gray { background: var(--chip); color: var(--muted); }
-.tag.green { background: var(--green-bg); color: var(--green); }
-.tag.red { background: var(--red-bg); color: var(--red); }
-.tag.amber { background: var(--amber-bg); color: var(--amber); }
+  .hero h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 12px; }
+  .hero p { font-size: 15.5px; color: var(--text-2); max-width: 960px; margin-bottom: 24px; }
 
-.case-highlight {
-  padding: 10px 20px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-  font-size: 13.5px;
-  color: var(--text);
-}
-.case-highlight b { color: var(--blue); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px;
+  }
+  .kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.2; }
+  .kpi-val.accent { color: var(--accent); }
+  .kpi-val.green { color: var(--green); }
+  .kpi-label { font-size: 13px; font-weight: 600; color: var(--text-2); margin-top: 4px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-/* Competitor Switcher Bar */
-.switch-bar {
-  padding: 12px 20px 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.arm-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.arm-pills .pill-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-right: 4px; }
-.arm-pill {
-  min-height: 31px; padding: 4px 10px; border-radius: 8px; font-size: 12.5px;
-}
-.arm-pill .v {
-  font-size: 11px; opacity: 0.78; margin-left: 4px; font-weight: 500;
-}
-.arm-pill.active { background: #141e36; color: #fff; border-color: #141e36; }
-:root.dark .arm-pill.active { background: var(--blue); color: #0e1421; border-color: var(--blue); }
+  /* Section Headers */
+  .section { margin-top: 38px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .sec-title { font-size: 21px; font-weight: 800; letter-spacing: -0.015em; }
+  .sec-sub { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
 
-/* Video Stage */
-.player-wrap { padding: 8px 20px 14px; }
-.stage {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.stage.quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pane {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  background: #000;
-  display: flex;
-  flex-direction: column;
-}
-.pane.ours { border: 2px solid var(--green); }
-.pane-bar {
-  background: var(--paper);
-  padding: 9px 13px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
-}
-.pane.ours .pane-bar { background: var(--green-bg); }
-.pane-name { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-.pane.ours .pane-name { color: var(--green); }
-.pane-note { font-size: 12px; color: var(--muted); }
-.pane-note.bad { color: var(--red); font-weight: 600; }
-.pane-note.good { color: var(--green); font-weight: 600; }
-.pane video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
-  object-fit: contain;
-  cursor: pointer;
-}
+  /* Filter Tabs */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filter-btn {
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+    cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-/* Synchronized Timebar */
-.sync-bar {
-  margin-top: 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 8px 14px;
-}
-.sync-bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--blue); cursor: pointer; }
-.sync-time { font-size: 12.5px; color: var(--muted); min-width: 82px; text-align: center; }
+  /* Case Selector Grid */
+  .case-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px;
+    margin-bottom: 18px;
+  }
+  .case-card {
+    text-align: left; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: all 0.15s ease;
+    font-family: inherit; display: flex; flex-direction: column; gap: 6px;
+  }
+  .case-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .case-card.active {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .case-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .case-id { font-size: 11px; font-weight: 600; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .case-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .case-tag.win { background: var(--green-soft); color: var(--green); }
+  .case-tag.crash { background: var(--accent-soft); color: var(--accent); }
+  .case-tag.honest { background: var(--amber-soft); color: var(--amber); }
+  .case-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; }
+  .case-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
 
-.prompt-details {
-  padding: 0 20px 14px;
-}
-.prompt-details summary {
-  font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none;
-}
-.prompt-details pre {
-  margin: 8px 0 0; padding: 10px 12px; border-radius: 8px;
-  background: var(--bg); border: 1px solid var(--line);
-  white-space: pre-wrap; font-family: inherit; font-size: 12.5px; color: var(--muted);
-}
+  /* Theater Box */
+  .theater {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; box-shadow: var(--shadow-md);
+  }
+  .theater-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .theater-title { font-size: 19px; font-weight: 800; color: var(--text); }
+  .theater-desc { font-size: 13.5px; color: var(--text-2); margin-top: 4px; max-width: 780px; }
 
-/* Clean Native Benchmarks Card (NO blurry PNGs!) */
-.card {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 22px 24px;
-  box-shadow: var(--shadow);
-  margin-bottom: 22px;
-}
-.bench-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-.bench-panel { display: none; }
-.bench-panel.active { display: block; }
+  .sync-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    cursor: pointer; font-family: inherit; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .ctrl-btn:hover { background: var(--surface-2); }
+  .ctrl-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .ctrl-btn.primary:hover { filter: brightness(1.06); }
+  .speed-sel {
+    padding: 7px 10px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-family: inherit;
+  }
 
-.bar-list { display: grid; gap: 12px; margin-bottom: 22px; }
-.bar-row {
-  display: grid;
-  grid-template-columns: 270px 1fr 200px;
-  align-items: center;
-  gap: 14px;
-}
-.bar-label { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.bar-track { height: 24px; background: var(--chip); border-radius: 8px; overflow: hidden; position: relative; }
-.bar-fill { height: 100%; border-radius: 8px; background: #94a3b8; transition: width 0.4s; }
-.bar-fill.blue { background: #3b82f6; }
-.bar-fill.green { background: var(--green); }
-.bar-fill.amber { background: repeating-linear-gradient(45deg, #f59e0b, #f59e0b 8px, #d97706 8px, #d97706 16px); }
-.bar-val { font-size: 13px; font-weight: 600; text-align: right; white-space: nowrap; }
-.bar-val.green { color: var(--green); font-weight: 750; }
-.bar-val.amber { color: var(--amber); }
+  /* Video 2-col */
+  .vid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 880px) { .vid-grid { grid-template-columns: 1fr; } }
 
-.tbl-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-th { background: var(--bg); color: var(--muted); font-size: 12.5px; font-weight: 700; }
-td.num, th.num { text-align: center; }
-tr.ours-row { background: var(--green-bg); }
-tr.ours-row td { font-weight: 700; color: var(--green); }
-tr.warn-row { background: var(--amber-bg); }
+  .vid-pane {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 13px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .vid-pane.ours { border-color: var(--green-border); background: color-mix(in srgb, var(--green-soft) 55%, var(--surface)); }
 
-/* 3-Step Plain Explanation */
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
-.step { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 18px 20px; box-shadow: var(--shadow); }
-.step .num { width: 26px; height: 26px; border-radius: 7px; background: var(--tint); color: var(--blue); font-weight: 800; display: grid; place-items: center; margin-bottom: 10px; font-size: 13px; }
-.step h3 { font-size: 15.5px; margin-bottom: 6px; }
-.step p { font-size: 13.5px; color: var(--muted); }
+  .pane-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .pane-role { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .vid-pane.ours .pane-role { color: var(--green); }
 
-/* Fullscreen Theater Dialog */
-dialog#theater {
-  width: min(96vw, 1760px);
-  max-width: none;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 0;
-  background: var(--paper);
-  color: var(--text);
-}
-dialog#theater::backdrop { background: rgba(8, 14, 32, 0.85); backdrop-filter: blur(4px); }
-.theater-head {
-  padding: 14px 20px; border-bottom: 1px solid var(--line);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-}
-.theater-body { padding: 16px 20px 20px; }
+  .method-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mtab {
+    padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2);
+    cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+  }
+  .mtab:hover { border-color: var(--accent); color: var(--accent); }
+  .mtab.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .vid-pane.ours .mtab.active { background: var(--green); color: #fff; border-color: var(--green); }
 
-footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 28px 0 42px; }
+  .vid-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    background: #05070d; border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .vid-frame video {
+    width: 100%; height: 100%; object-fit: contain; display: block; background: #000;
+  }
+  .crash-box {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px;
+    background: radial-gradient(circle at center, #1e1014 0%, #090b10 100%);
+    color: #fca5a5;
+  }
+  .crash-icon { font-size: 32px; margin-bottom: 8px; }
+  .crash-title { font-size: 15px; font-weight: 700; color: #fecaca; margin-bottom: 6px; }
+  .crash-sub { font-size: 12.5px; color: #cbd5e1; max-width: 340px; line-height: 1.5; }
+  .crash-tip {
+    margin-top: 12px; font-size: 12px; color: #93c5fd;
+    background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(96, 165, 250, 0.35);
+    padding: 5px 10px; border-radius: 8px; cursor: pointer;
+  }
 
-@media (max-width: 960px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stage, .stage.quad, .steps { grid-template-columns: 1fr; }
-  .bar-row { grid-template-columns: 1fr; gap: 6px; }
-  .bar-val { text-align: left; }
-}
+  .status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .st-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+  }
+  .st-badge.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+  .st-badge.fail { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+  .st-badge.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .st-badge.info { background: var(--surface); color: var(--text-2); border: 1px solid var(--border); }
+
+  /* Prompt Box */
+  .prompt-panel {
+    margin-top: 16px; padding: 14px 16px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px;
+  }
+  @media (max-width: 820px) { .prompt-panel { grid-template-columns: 1fr; } }
+  .prompt-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .prompt-text { font-size: 13px; color: var(--text-2); white-space: pre-wrap; max-height: 110px; overflow-y: auto; line-height: 1.55; }
+
+  /* Tables & Glossary */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; box-shadow: var(--shadow-sm);
+  }
+  .glossary {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;
+    padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+    margin-bottom: 18px; font-size: 12.5px; color: var(--text-2);
+  }
+  .glossary strong { color: var(--text); }
+
+  .tbl-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tbl-tab {
+    padding: 8px 15px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+    cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+  }
+  .tbl-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tbl-pane { display: none; }
+  .tbl-pane.active { display: block; }
+
+  .tbl-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left; padding: 11px 14px; font-weight: 700; font-size: 12.5px;
+    background: var(--surface-2); color: var(--text); border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text-2);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.row-hl td { background: color-mix(in srgb, var(--green-soft) 65%, var(--surface)); color: var(--text); }
+  tr.row-subhead td {
+    background: var(--surface-2); font-weight: 700; font-size: 12.5px; color: var(--accent);
+    padding: 8px 14px;
+  }
+  .best { font-weight: 800; color: var(--green); }
+  .tag-v {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); margin-left: 5px;
+    vertical-align: middle;
+  }
+  .tag-v.ours { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+  .tag-v.venue { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+  .tbl-note { font-size: 12.5px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+
+  /* Architecture Diagram */
+  .arch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+  @media (max-width: 820px) { .arch-grid { grid-template-columns: 1fr; } }
+  .arch-step {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 18px;
+    position: relative;
+  }
+  .arch-num {
+    width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; margin-bottom: 10px;
+  }
+  .arch-step.s2 .arch-num { background: var(--green); }
+  .arch-step.s3 .arch-num { background: #7c3aed; }
+  .arch-step h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .arch-step p { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+  .footer {
+    margin-top: 42px; padding-top: 20px; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <nav>
-    <a class="brand" href="#top"><span class="brand-dot">C2V</span>Code-to-Video 方向一效果看板</a>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">
+      <span class="brand-dot"></span>
+      <span>Code-to-Video · 教学动画生成演示</span>
+    </a>
     <div class="nav-links">
-      <a href="#demos">高清视频对比</a>
-      <a href="#benchmarks">核心数据总表</a>
-      <a href="#method">三句话看懂原理</a>
-      <button id="themeBtn" title="切换深浅色">深色模式</button>
+      <a href="#theater">高清视频对比</a>
+      <a href="#results">主战场实测榜单</a>
+      <a href="#method">方法机制图解</a>
+      <a class="ext-link" href="trajectory.html" target="_blank">完整探索轨迹 ↗</a>
+      <button class="theme-btn" id="themeBtn" type="button">深色影院</button>
     </div>
-  </nav>
-</header>
+  </div>
+</nav>
 
-<main id="top">
+<main class="wrap">
+  <!-- Hero -->
   <section class="hero">
-    <div class="kicker">CODE-TO-VIDEO · DIRECTION 1 SHOWCASE</div>
-    <h1>让大模型<span>一次写对</span>教学动画代码：零叠字、不出框、不删内容</h1>
-    <p>大模型直接写 Manim 代码渲染教学视频，最大痛点是“代码能跑通，但画面文字糊成一团或飙出屏幕”。现有多智能体方案（如 Code2Video, ICML'26）需要反复渲染修图、耗时翻 5–7 倍；我们提出极简的<strong>要点绑定 + 位似解耦强化学习（Lex-Point-Topo）</strong>，推理<strong>单次 1× 直出</strong>，800 题大考画面通过率飙升至 <strong>98.75%</strong>。</p>
-  </section>
-
-  <section class="stats">
-    <div class="stat green">
-      <b>98.75%</b>
-      <strong>PRISM-800 画面通过率</strong>
-      <small>790 / 800 通过（比基座 +23.5 pp）</small>
+    <div class="hero-badge-row">
+      <span class="pill">PRISM-Fresh400 锁定盲测（N = 400）</span>
+      <span class="pill green">1× 单次生成 · 零多轮返工</span>
+      <span class="pill amber">含 2026-12-28 最新 TEA (ACL 2025) &amp; SGA (2026) 正面实测</span>
     </div>
-    <div class="stat green">
-      <b>0.63%</b>
-      <strong>画面重叠碰撞率</strong>
-      <small>比基座降 25 倍 · 比 GeoSVG-RL 降 12 倍</small>
-    </div>
-    <div class="stat">
-      <b>+66.3 pp</b>
-      <strong>零样本新基准裸代码涨点</strong>
-      <small>TEB-240（ACL'25）直出 15.8% → 82.1%</small>
-    </div>
-    <div class="stat">
-      <b>1× 推理</b>
-      <strong>单次前向 · 无需多轮返工</strong>
-      <small>较 Code2Video（ICML'26）省 5–7× 耗时</small>
-    </div>
-  </section>
-
-  <!-- Section 1: Real HD Side-by-Side Videos FIRST! -->
-  <div class="sec-head" id="demos">
-    <div>
-      <h2>1. 实拍高清视频并排对比（854×480 原生可播放）</h2>
-      <p>左侧可一键切换 5 个对比方法（均标有顶会/年份简称），右侧固定为我们的方法（绿框）。点击任意播放器或下方进度条，左右视频自动同步播放。</p>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="primary" id="playAllFirstBtn">▶ 播放第一组对比</button>
-      <button id="pauseAllBtn">⏸ 全部暂停</button>
-    </div>
-  </div>
-
-  <div id="casesMount"></div>
-
-  <!-- Section 2: Clean Native HTML/CSS Benchmarks -->
-  <div class="sec-head" id="benchmarks">
-    <div>
-      <h2>2. 核心数据对比（清晰版 · 所有对手附顶会年份）</h2>
-      <p>所有训练类方法在统一基座 <strong>JanusCoder-14B (ICLR'26)</strong> 上跑满完全相同的 256 步训练预算，单次 1× 生成评测。</p>
-    </div>
-  </div>
-
-  <section class="card">
-    <div class="bench-tabs">
-      <button class="active" data-bench="b-prism">PRISM-800 主考（NeurIPS'26 基准）</button>
-      <button data-bench="b-teb">零样本外域 TEB-240（ACL'25 基准）</button>
-      <button data-bench="b-qwen">跨 30B 新模型 Qwen3-Coder-30B</button>
-      <button data-bench="b-agents">vs 顶会多智能体路线</button>
-    </div>
-
-    <!-- Panel 1: PRISM-800 -->
-    <div class="bench-panel active" id="b-prism">
-      <div class="bar-list">
-        <div class="bar-row">
-          <div class="bar-label">Ours · Lex-Point-Topo <span class="tag green">方向一 v2.0</span></div>
-          <div class="bar-track"><div class="bar-fill green" style="width:98.75%"></div></div>
-          <div class="bar-val green">98.75% · 重叠 0.63%</div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label">GeoSVG-RL / AeSlides <span class="tag">arXiv'26</span></div>
-          <div class="bar-track"><div class="bar-fill blue" style="width:92.0%"></div></div>
-          <div class="bar-val">92.00% · 重叠 7.50%</div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label">Raw Binary GRPO <span class="tag amber">删内容作弊</span></div>
-          <div class="bar-track"><div class="bar-fill amber" style="width:98.5%"></div></div>
-          <div class="bar-val amber">98.50% · 但 TD 暴跌至 0.285</div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label">ManimCode RFT-SFT <span class="tag">arXiv'26</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:86.62%"></div></div>
-          <div class="bar-val">86.62% · 重叠 11.75%</div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label">JanusCoder-14B Base <span class="tag">ICLR'26</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:75.25%"></div></div>
-          <div class="bar-val">75.25% · 重叠 16.00%</div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label">PRISM-SFT <span class="tag">NeurIPS'26</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:74.62%"></div></div>
-          <div class="bar-val">74.62% · 重叠 21.62%</div>
-        </div>
+    <h1>确定性布局修正 + 渲染验证残差强化学习</h1>
+    <p>
+      把「画框防越界」交给零训练确定性布局引擎，让强化学习 100% 聚焦解决代码崩溃与复杂图文重叠，并通过真实 MP4 渲染硬门控与视觉保真奖励根治纯文字 PPT 退化。
+      在全新未见 400 题锁定盲测集 <strong>PRISM-Fresh400</strong> 上，<strong>1× 单次生成</strong>将开源视觉最强 27B 模型（SenseNova-6.8-Code2Video）的端到端通过率提升至 <strong>70.75%</strong>（相对原始基座翻 3 倍），并大幅领先多轮报错自调试 <strong>TEA (ACL 2025)</strong>。
+    </p>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val green">70.75%</div>
+        <div class="kpi-label">端到端通过率（+47.5 pp）</div>
+        <div class="kpi-sub">SenseNova-27B 原始基座 23.25% → 翻 3 倍</div>
       </div>
-
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>方法（顶会 / 年份）</th>
-              <th class="num">可执行率 ↑</th>
-              <th class="num">裸代码通过 ↑</th>
-              <th class="num">加等比适配通过 ↑</th>
-              <th class="num">重叠碰撞率 ↓</th>
-              <th class="num">动画动态度 TD ↑</th>
-              <th class="num">文字覆盖 OCR ↑</th>
-              <th>核心特点</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="ours-row">
-              <td>Ours · Lex-Point-Topo (v2.0)</td>
-              <td class="num">99.50%</td>
-              <td class="num">71.50%</td>
-              <td class="num">98.75%</td>
-              <td class="num">0.63%</td>
-              <td class="num">0.732</td>
-              <td class="num">79.58%</td>
-              <td>空间 / 重叠 / 动态 / 内容四项全优</td>
-            </tr>
-            <tr>
-              <td>GeoSVG-RL / AeSlides <span class="tag">arXiv'26</span></td>
-              <td class="num">99.38%</td>
-              <td class="num">79.87%</td>
-              <td class="num">92.00%</td>
-              <td class="num">7.50%</td>
-              <td class="num">0.553</td>
-              <td class="num">72.23%</td>
-              <td>重叠高 12 倍，动画动态度跌至 0.553</td>
-            </tr>
-            <tr class="warn-row">
-              <td>Raw Binary GRPO <span class="tag amber">RLVR 基线</span></td>
-              <td class="num">99.75%</td>
-              <td class="num">97.00%</td>
-              <td class="num">98.50%</td>
-              <td class="num">1.12%</td>
-              <td class="num">0.285</td>
-              <td class="num">60.17%</td>
-              <td>严重作弊：删内容退化成单行幻灯片</td>
-            </tr>
-            <tr>
-              <td>ManimCode RFT-SFT <span class="tag">arXiv'26</span></td>
-              <td class="num">98.62%</td>
-              <td class="num">54.50%</td>
-              <td class="num">86.62%</td>
-              <td class="num">11.75%</td>
-              <td class="num">0.659</td>
-              <td class="num">68.47%</td>
-              <td>离线微调空间卡在 86.6% 上不去</td>
-            </tr>
-            <tr>
-              <td>PRISM-SFT <span class="tag">NeurIPS'26</span></td>
-              <td class="num">98.12%</td>
-              <td class="num">49.75%</td>
-              <td class="num">74.62%</td>
-              <td class="num">21.62%</td>
-              <td class="num">0.713</td>
-              <td class="num">63.42%</td>
-              <td>参考 SFT 不涨空间，重叠反而升至 21.6%</td>
-            </tr>
-            <tr>
-              <td>JanusCoder-14B Base <span class="tag">ICLR'26</span></td>
-              <td class="num">91.50%</td>
-              <td class="num">43.63%</td>
-              <td class="num">75.25%</td>
-              <td class="num">16.00%</td>
-              <td class="num">0.686</td>
-              <td class="num">68.01%</td>
-              <td>开源最强视觉代码基座（零微调）</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="kpi">
+        <div class="kpi-val accent">85.75%</div>
+        <div class="kpi-label">单次真实出片率（崩溃 -63.9%）</div>
+        <div class="kpi-sub">零训练基线仅 60.50%，近 4 成崩溃无产出</div>
       </div>
-    </div>
-
-    <!-- Panel 2: TEB-240 -->
-    <div class="bench-panel" id="b-teb">
-      <p style="margin-bottom:16px;color:var(--muted)">完全没在 <strong>TheoremExplainBench (ACL'25 Oral)</strong> 的 240 道数理化定理题上训练，直接零样本迁移测试：</p>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>方法（均基于 JanusCoder-14B, ICLR'26）</th>
-              <th class="num">可执行率 ↑</th>
-              <th class="num">裸代码通过率 RAW ↑</th>
-              <th class="num">加等比适配 +Clamp ↑</th>
-              <th class="num">重叠碰撞率 ↓</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="ours-row">
-              <td>Ours · Lex-Point-Topo (v2.0)</td>
-              <td class="num">100.00% (240/240)</td>
-              <td class="num">82.08% (+66.25 pp)</td>
-              <td class="num">96.25% (+47.08 pp)</td>
-              <td class="num">3.33%</td>
-            </tr>
-            <tr>
-              <td>GeoSVG-RL <span class="tag">arXiv'26</span></td>
-              <td class="num">—</td>
-              <td class="num">45.83%</td>
-              <td class="num">34.17%</td>
-              <td class="num">—</td>
-            </tr>
-            <tr>
-              <td>JanusCoder-14B Base <span class="tag">ICLR'26</span></td>
-              <td class="num">—</td>
-              <td class="num">15.83%</td>
-              <td class="num">49.17%</td>
-              <td class="num">45.00%</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="kpi">
+        <div class="kpi-val green">+39.25 pp</div>
+        <div class="kpi-label">领先 TEA (ACL 2025, 3× 调试)</div>
+        <div class="kpi-sub">TEA 原生端到端仅 31.50%；送布局引擎后我方仍胜 +9.0 pp</div>
       </div>
-    </div>
-
-    <!-- Panel 3: Qwen3-30B -->
-    <div class="bench-panel" id="b-qwen">
-      <p style="margin-bottom:16px;color:var(--muted)">换用完全不同的 30B MoE 通用代码基座（<strong>Qwen3-Coder-30B-A3B</strong>，从未做过 Manim SFT），在 PRISM-800 满 800 题复现：</p>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>方法（Qwen3-Coder-30B-A3B, N=800）</th>
-              <th class="num">训练步数</th>
-              <th class="num">可执行率 ↑</th>
-              <th class="num">裸代码 RAW ↑</th>
-              <th class="num">加等比适配 +Clamp ↑</th>
-              <th class="num">重叠率 ↓</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="ours-row">
-              <td>Ours · Lex-Point-Topo</td>
-              <td class="num">128 步</td>
-              <td class="num">94.25% (+9.6 pp)</td>
-              <td class="num">59.75% (+20.9 pp)</td>
-              <td class="num">80.13% (+16.5 pp)</td>
-              <td class="num">10.50% (近腰斩)</td>
-            </tr>
-            <tr>
-              <td>Ours · Lex-Point-Topo</td>
-              <td class="num">256 步</td>
-              <td class="num">87.12%</td>
-              <td class="num">56.13% (+17.3 pp)</td>
-              <td class="num">78.37% (+14.8 pp)</td>
-              <td class="num">10.87%</td>
-            </tr>
-            <tr>
-              <td>Qwen3-Coder-30B Base (冻结基座)</td>
-              <td class="num">0</td>
-              <td class="num">84.62%</td>
-              <td class="num">38.87%</td>
-              <td class="num">63.62%</td>
-              <td class="num">19.63%</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Panel 4: vs Multi-Agent -->
-    <div class="bench-panel" id="b-agents">
-      <p style="margin-bottom:16px;color:var(--muted)">为什么我们不走多智能体反复修图，而用单次直出 RLVR？（两者正交，但推理效率差一个数量级）：</p>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>路线 / 顶会论文</th>
-              <th>推理时怎么做</th>
-              <th>耗时与算力代价</th>
-              <th>局限 / 与我们的区别</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="ours-row">
-              <td>Ours · Lex-Point-Topo</td>
-              <td>单次 1× 生成 + 30 行确定性等比适配</td>
-              <td>1× 耗时 · 0 额外 VLM 裁判</td>
-              <td>把防碰撞能力直接训进模型权重</td>
-            </tr>
-            <tr>
-              <td>Code2Video <span class="tag">ICML'26</span></td>
-              <td>Planner + Coder + VLM 网格 Critic 反复修图</td>
-              <td>4.9–7.3× 耗时 · 17–25× Token</td>
-              <td>极慢极贵，模型本身没学会排版</td>
-            </tr>
-            <tr>
-              <td>TheoremExplainAgent (TEA) <span class="tag">ACL'25 Oral</span></td>
-              <td>双智能体分场景规划 + 报错重试</td>
-              <td>多轮生成与渲染重试</td>
-              <td>原论文布局得分仅 0.57–0.61</td>
-            </tr>
-            <tr>
-              <td>ManimAgent (EMB) <span class="tag">EMNLP'26</span></td>
-              <td>跨任务记忆库 + 6–12 轮 VLM 反思</td>
-              <td>平均 31 分钟 / 条</td>
-              <td>不改权重，延迟过高</td>
-            </tr>
-            <tr>
-              <td>MoVer <span class="tag">SIGGRAPH'25</span></td>
-              <td>一阶逻辑 DSL 验证 + 迭代修改代码</td>
-              <td>多轮验证循环</td>
-              <td>推理期外挂修错，非权重内化</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="kpi">
+        <div class="kpi-val accent">0.0%</div>
+        <div class="kpi-label">独立盲审错图 / 乱画率</div>
+        <div class="kpi-sub">隔离 24 题 7 维 AI 盲审全场第一（2.85 / 5.0）</div>
       </div>
     </div>
   </section>
 
-  <!-- Section 3: 3-Step Plain Explanation -->
-  <div class="sec-head" id="method">
-    <div>
-      <h2>3. 三句话看懂我们的做法（无复杂公式版）</h2>
-      <p>没有外挂复杂求解器、没有额外大模型裁判，只做三件最干净的事：</p>
-    </div>
-  </div>
-  <section class="steps">
-    <div class="step">
-      <div class="num">1</div>
-      <h3>先分工：防重叠 vs 防出框拆开管</h3>
-      <p>整体等比缩回画面（30 行脚本）绝不会改变文字是否互相叠压（实测 99.79% 保持不变）。因此训练时不逼模型死磕出框，专心学<strong>绝不重叠</strong>，避免它怕出框而把内容删成一行字。</p>
-    </div>
-    <div class="step">
-      <div class="num">2</div>
-      <h3>严分级：不准拿“撞车”换其他分</h3>
-      <p>传统加权奖励（如 GeoSVG-RL）允许留一点重叠去换别的高分；我们改成硬分档：跑不通 0 分、有重叠封顶 0.25 分、零重叠才从 0.50 起跳，彻底断绝投机取巧。</p>
-    </div>
-    <div class="step">
-      <div class="num">3</div>
-      <h3>绑要点：每条知识点必须清楚演完</h3>
-      <p>把输入讲义拆成原子要点，只给<strong>既没被挡住、字又够大看清</strong>的要点计分。目前正在跑的 <strong>v4.0 (Lex-MMPoint-Topo)</strong> 进一步把几何图元预算并入同一分式，GPU 快检已将几何图元从 0.07 拉回 0.69。</p>
-    </div>
-  </section>
-
-  <footer>Code-to-Video 方向一阶段性效果看板 · 所有视频均为真实 Manim CE 0.19.0 渲染输出（854×480 H.264）· 2026-12-26</footer>
-</main>
-
-<dialog id="theater">
-  <div class="theater-head">
-    <strong id="theaterTitle">全屏并排对比</strong>
-    <button onclick="closeTheater()">关闭 ✕</button>
-  </div>
-  <div class="theater-body" id="theaterBody"></div>
-</dialog>
-
-<script>
-const DATA = {"arms": [{"key": "base", "name": "JanusCoder-14B Base", "venue": "ICLR'26", "short": "开源最强基座"}, {"key": "prism_sft", "name": "PRISM-SFT", "venue": "NeurIPS'26", "short": "标准参考微调"}, {"key": "manimcode", "name": "ManimCode (RFT-SFT)", "venue": "arXiv'26", "short": "离线筛选微调"}, {"key": "geosvg", "name": "GeoSVG-RL / AeSlides", "venue": "arXiv'26", "short": "连续几何 RL"}, {"key": "raw_bin", "name": "Raw Binary GRPO", "venue": "RLVR 基线", "short": "朴素空间 0/1 奖励"}, {"key": "ours_v2", "name": "Ours · Lex-Point-Topo", "venue": "方向一 v2.0", "short": "位似解耦 + 要点绑定"}], "cases": [{"pid": "PRISM-ZH-000826", "lang": "中文", "domain": "计算机体系结构", "title": "处理器数据通路与指令译码", "default_left": "base", "preview_t": 8.0, "highlight": "原基座（ICLR'26）在 00:08 和 00:16 黄色讲解字直接压在白色步骤上完全叠成一团；我们的方法全程零重叠、字迹清晰、内容覆盖 100%。", "arm_notes": {"base": "20 次重叠 + 30 次出界（黄字直接压在白字上）", "prism_sft": "45 次重叠碰撞", "manimcode": "排版较干净，但内容完整度偏低", "geosvg": "动画丰富度下降（TD 0.62）", "raw_bin": "删内容作弊（TD 暴跌至 0.13，仅覆盖 50%）", "ours_v2": "0 重叠 · 0 出界 · TD 0.98 · 内容覆盖 100%"}, "prompt": "## 指令译码与寄存器读写\n\n译码阶段将指令的比特流转化为具体的控制信息和操作数：", "metrics": {"base": {"raw_sp": 0, "clamp_sp": 0, "oob": 30, "ov": 20, "lk": 0, "td": 0.996, "padvc": 0.709, "ocr": 0.5, "min_scale": 1.0}, "prism_sft": {"raw_sp": 0, "clamp_sp": 0, "oob": 0, "ov": 45, "lk": 1, "td": 0.432, "padvc": 0.799, "ocr": 0.167, "min_scale": 1.0}, "manimcode": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.823, "padvc": 0.231, "ocr": 1.0, "min_scale": 1.0}, "geosvg": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.625, "padvc": 0.633, "ocr": 1.0, "min_scale": 1.0}, "raw_bin": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.128, "padvc": 0.742, "ocr": 0.5, "min_scale": 1.0}, "ours_v2": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.977, "padvc": 0.333, "ocr": 1.0, "min_scale": 1.0}}, "videos": {"base": "media/PRISM-ZH-000826/base.mp4", "prism_sft": "media/PRISM-ZH-000826/prism_sft.mp4", "manimcode": "media/PRISM-ZH-000826/manimcode.mp4", "geosvg": "media/PRISM-ZH-000826/geosvg.mp4", "raw_bin": "media/PRISM-ZH-000826/raw_bin.mp4", "ours_v2": "media/PRISM-ZH-000826/ours_v2.mp4"}}, {"pid": "PRISM-EN-001105", "lang": "English", "domain": "操作系统", "title": "信号处理复杂性与 Socket 通信（Signal Handling & Sockets）", "default_left": "base", "preview_t": 19.5, "highlight": "原基座（ICLR'26）在 00:16–00:20 两行大标题直接糊成重叠乱码；我们的方法分段切换清爽，全程零遮挡。", "arm_notes": {"base": "8 次严重标题重叠（00:16 两行标题糊成一团）", "prism_sft": "29 次画面出界（文字飙出屏幕）", "manimcode": "基本完整，节奏偏平", "geosvg": "动画动态度大幅下滑（TD 0.39）", "raw_bin": "删成单行幻灯片（TD 暴跌至 0.10）", "ours_v2": "0 重叠 · 0 出界 · TD 0.94 · 分段清晰"}, "prompt": "### Complexity of Signal Handling\n- **Race Conditions**: Signal handling functions should be as simple as possible and avoid calling non-reentrant functions (such as `printf` or `malloc`).\n- **Execution Context**: Signal handling occurs in user space, but is \"inserted\" by the kernel just before returning from kernel space to user space.\n\n## Socket Communication and Network IPC\n\n### The Abstraction of Sockets\n- **Endp", "metrics": {"base": {"raw_sp": 0, "clamp_sp": 0, "oob": 0, "ov": 8, "lk": 0, "td": 0.579, "padvc": 0.19, "ocr": 0.714, "min_scale": 1.0}, "prism_sft": {"raw_sp": 0, "clamp_sp": 1, "oob": 29, "ov": 0, "lk": 0, "td": 1.0, "padvc": 0.138, "ocr": 0.857, "min_scale": 0.483}, "manimcode": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.992, "padvc": 0.205, "ocr": 0.714, "min_scale": 1.0}, "geosvg": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.387, "padvc": 0.129, "ocr": 0.286, "min_scale": 1.0}, "raw_bin": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.1, "padvc": 0.0, "ocr": 0.571, "min_scale": 1.0}, "ours_v2": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.944, "padvc": 0.142, "ocr": 0.714, "min_scale": 1.0}}, "videos": {"base": "media/PRISM-EN-001105/base.mp4", "prism_sft": "media/PRISM-EN-001105/prism_sft.mp4", "manimcode": "media/PRISM-EN-001105/manimcode.mp4", "geosvg": "media/PRISM-EN-001105/geosvg.mp4", "raw_bin": "media/PRISM-EN-001105/raw_bin.mp4", "ours_v2": "media/PRISM-EN-001105/ours_v2.mp4"}}, {"pid": "PRISM-ZH-004173", "lang": "中文", "domain": "分子动力学 · 公式", "title": "Lorentz-Berthelot 混合规则与碰撞直径公式", "default_left": "raw_bin", "preview_t": 8.5, "highlight": "Raw Binary 删光 80% 讲解只剩孤零零一行公式；基座漏出原始 ** 星号；PRISM-SFT 13 次重叠；我们的方法公式美观、讲解完整、零碰撞。", "arm_notes": {"base": "5 次出界，且画面原样露出裸 ** 符号", "prism_sft": "13 次文字重叠碰撞", "manimcode": "5 次画面出界", "geosvg": "结尾文字叠压，动态度下滑（TD 0.62）", "raw_bin": "严重删内容（TD 0.15，内容覆盖仅 40%）", "ours_v2": "0 重叠 · 0 出界 · TD 0.95 · 清晰公式"}, "prompt": "### 1.6.4 混合规则\n\n在分子动力学模拟中，经常需要计算不同种类原子（例如原子 A 和原子 B）之间的相互作用。由于实验数据通常只提供纯物质（A-A 或 B-B）的参数 $\\epsilon_{ii}$ 和 $\\sigma_{ii}$，我们需要通过**混合规则 (Mixing Rules)** 来估算异核相互作用参数 $\\epsilon_{ij}$ 和 $\\sigma_{ij}$。\n\n最常用的混合规则是 **Lorentz-Berthelot 规则**：\n\n1.  **碰撞直径 $\\sigma_{ij}$（Lorentz 规则）**：\n    采用算术平均值：\n    $$\n    \\sigma_{ij} = \\frac{\\sigma_{ii} + \\sigma_{jj}}{2}\n    $$\n    这类似于将两个不同大小的硬球接触时的中心距定义为半径之和。", "metrics": {"base": {"raw_sp": 0, "clamp_sp": 1, "oob": 5, "ov": 0, "lk": 0, "td": 0.464, "padvc": 0.457, "ocr": 0.7, "min_scale": 1.0}, "prism_sft": {"raw_sp": 0, "clamp_sp": 0, "oob": 0, "ov": 13, "lk": 0, "td": 0.358, "padvc": 0.993, "ocr": 0.5, "min_scale": 1.0}, "manimcode": {"raw_sp": 0, "clamp_sp": 1, "oob": 5, "ov": 0, "lk": 0, "td": 0.605, "padvc": 0.275, "ocr": 0.8, "min_scale": 1.0}, "geosvg": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.618, "padvc": 0.966, "ocr": 0.9, "min_scale": 1.0}, "raw_bin": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.147, "padvc": 0.035, "ocr": 0.4, "min_scale": 1.0}, "ours_v2": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.948, "padvc": 0.267, "ocr": 0.9, "min_scale": 1.0}}, "videos": {"base": "media/PRISM-ZH-004173/base.mp4", "prism_sft": "media/PRISM-ZH-004173/prism_sft.mp4", "manimcode": "media/PRISM-ZH-004173/manimcode.mp4", "geosvg": "media/PRISM-ZH-004173/geosvg.mp4", "raw_bin": "media/PRISM-ZH-004173/raw_bin.mp4", "ours_v2": "media/PRISM-ZH-004173/ours_v2.mp4"}}, {"pid": "PRISM-EN-003447", "lang": "English", "domain": "物理与计算 · 公式", "title": "可逆计算：Landauer 原理与 Toffoli 门", "default_left": "prism_sft", "preview_t": 15.5, "highlight": "PRISM-SFT（NeurIPS'26）出现 90 次重叠、GeoSVG-RL 64 次重叠、Raw Binary 删成极简空页（TD 0.10）；我们的方法公式与推导完整且零重叠。", "arm_notes": {"base": "15 次画面出界", "prism_sft": "90 次严重重叠碰撞", "manimcode": "整体可读，动态层次略弱", "geosvg": "64 次重叠碰撞", "raw_bin": "删光内容变单行（TD 0.10，覆盖仅 36%）", "ours_v2": "0 重叠 · 0 出界 · TD 1.00 · 清晰推导"}, "prompt": "### Reversible Computing\n\n#### Landauer's Principle\nErasing information is a physical process that consumes energy. The principle states that erasing one bit of information (such as a RESET operation) dissipates at least $k_B T \\ln 2$ of heat to the environment.\n\n#### Logical Reversibility\nA computation is logically reversible if every step in the process can be uniquely reversed back to the input. Reversible computi", "metrics": {"base": {"raw_sp": 0, "clamp_sp": 1, "oob": 15, "ov": 0, "lk": 0, "td": 0.955, "padvc": 0.055, "ocr": 0.636, "min_scale": 1.0}, "prism_sft": {"raw_sp": 0, "clamp_sp": 0, "oob": 0, "ov": 90, "lk": 0, "td": 0.948, "padvc": 0.109, "ocr": 0.909, "min_scale": 1.0}, "manimcode": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.601, "padvc": 0.465, "ocr": 0.636, "min_scale": 1.0}, "geosvg": {"raw_sp": 0, "clamp_sp": 0, "oob": 0, "ov": 64, "lk": 0, "td": 0.84, "padvc": 0.008, "ocr": 0.636, "min_scale": 1.0}, "raw_bin": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.096, "padvc": 0.0, "ocr": 0.364, "min_scale": 1.0}, "ours_v2": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.997, "padvc": 0.422, "ocr": 0.818, "min_scale": 1.0}}, "videos": {"base": "media/PRISM-EN-003447/base.mp4", "prism_sft": "media/PRISM-EN-003447/prism_sft.mp4", "manimcode": "media/PRISM-EN-003447/manimcode.mp4", "geosvg": "media/PRISM-EN-003447/geosvg.mp4", "raw_bin": "media/PRISM-EN-003447/raw_bin.mp4", "ours_v2": "media/PRISM-EN-003447/ours_v2.mp4"}}, {"pid": "PRISM-EN-004849", "lang": "English", "domain": "量子力学 · 公式", "title": "一维量子谐振子平均能量与高低温极限", "default_left": "prism_sft", "preview_t": 16.0, "highlight": "包含配分函数求平均与高低温极限两段复杂公式：PRISM-SFT 出现 57 次重叠、Raw Binary 塌缩（TD 0.13）；我们的方法公式推导与彩色总结一气呵成。", "arm_notes": {"base": "4 次画面出界", "prism_sft": "57 次重叠碰撞", "manimcode": "排版偏松散", "geosvg": "动态度略降，细节偏简", "raw_bin": "删内容塌缩（TD 0.13）", "ours_v2": "0 重叠 · 0 出界 · PADVC 0.53 · 完整公式"}, "prompt": "### Example: Average Energy of a One-Dimensional Quantum Harmonic Oscillator\n\nTo illustrate how statistical averaging handles temperature effects, we consider a one-dimensional quantum harmonic oscillator, commonly used to model molecular or lattice vibrations.\n\n**1. Microstate Energy Level Model**\nThe energy levels of a quantum harmonic oscillator are quantized and determined by the quantum number $n$ ($n=0, 1, 2, .", "metrics": {"base": {"raw_sp": 0, "clamp_sp": 1, "oob": 4, "ov": 0, "lk": 0, "td": 0.155, "padvc": 0.764, "ocr": 0.062, "min_scale": 0.82}, "prism_sft": {"raw_sp": 0, "clamp_sp": 0, "oob": 0, "ov": 57, "lk": 0, "td": 0.975, "padvc": 0.972, "ocr": 0.312, "min_scale": 1.0}, "manimcode": {"raw_sp": 0, "clamp_sp": 0, "oob": 4, "ov": 17, "lk": 0, "td": 0.534, "padvc": 1.0, "ocr": 0.188, "min_scale": 0.74}, "geosvg": {"raw_sp": 0, "clamp_sp": 1, "oob": 4, "ov": 0, "lk": 0, "td": 0.088, "padvc": 0.046, "ocr": 0.062, "min_scale": 0.888}, "raw_bin": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.134, "padvc": 0.66, "ocr": 0.312, "min_scale": 1.0}, "ours_v2": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.228, "padvc": 0.529, "ocr": 0.188, "min_scale": 1.0}}, "videos": {"base": "media/PRISM-EN-004849/base.mp4", "prism_sft": "media/PRISM-EN-004849/prism_sft.mp4", "manimcode": "media/PRISM-EN-004849/manimcode.mp4", "geosvg": "media/PRISM-EN-004849/geosvg.mp4", "raw_bin": "media/PRISM-EN-004849/raw_bin.mp4", "ours_v2": "media/PRISM-EN-004849/ours_v2.mp4"}}, {"pid": "PRISM-EN-002760", "lang": "English", "domain": "编程语言基础", "title": "基础数据类型总览（Integer / Float / Char / Bool）", "default_left": "geosvg", "preview_t": 8.0, "highlight": "GeoSVG-RL（arXiv'26）出现 98 次重叠，原基座（ICLR'26）出现 70 次出界，Raw Binary 删成极简幻灯片；我们的方法零重叠、零出界、高视觉动态。", "arm_notes": {"base": "70 次画面出界（长文本飞出边界）", "prism_sft": "3 次画面出界", "manimcode": "排版完整", "geosvg": "98 次重叠碰撞", "raw_bin": "动画丰富度暴跌（TD 0.32）", "ours_v2": "0 重叠 · 0 出界 · PADVC 0.74 · 覆盖 91%"}, "prompt": "## Overview of Basic Data Types\n\n- Integer:\n  - `short`, `int`, `long`, `long long`;\n  - Divided into signed (`signed`) and unsigned (`unsigned`), the specific number of bytes depends on the compiler implementation.\n- Floating-point:\n  - `float` (single precision), `double` (double precision);\n  - Follows the IEEE 754 standard, precision loss should be noted during operations.\n- Character:\n  - `char`: Stores the enco", "metrics": {"base": {"raw_sp": 0, "clamp_sp": 1, "oob": 70, "ov": 0, "lk": 0, "td": 0.863, "padvc": 0.915, "ocr": 0.636, "min_scale": 0.802}, "prism_sft": {"raw_sp": 0, "clamp_sp": 1, "oob": 3, "ov": 0, "lk": 0, "td": 0.242, "padvc": 0.997, "ocr": 0.909, "min_scale": 0.996}, "manimcode": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.639, "padvc": 0.748, "ocr": 0.909, "min_scale": 1.0}, "geosvg": {"raw_sp": 0, "clamp_sp": 0, "oob": 0, "ov": 98, "lk": 0, "td": 0.62, "padvc": 0.594, "ocr": 0.727, "min_scale": 1.0}, "raw_bin": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.322, "padvc": 0.005, "ocr": 0.818, "min_scale": 1.0}, "ours_v2": {"raw_sp": 1, "clamp_sp": 1, "oob": 0, "ov": 0, "lk": 0, "td": 0.658, "padvc": 0.743, "ocr": 0.909, "min_scale": 1.0}}, "videos": {"base": "media/PRISM-EN-002760/base.mp4", "prism_sft": "media/PRISM-EN-002760/prism_sft.mp4", "manimcode": "media/PRISM-EN-002760/manimcode.mp4", "geosvg": "media/PRISM-EN-002760/geosvg.mp4", "raw_bin": "media/PRISM-EN-002760/raw_bin.mp4", "ours_v2": "media/PRISM-EN-002760/ours_v2.mp4"}}]};
-const ARM_MAP = Object.fromEntries(DATA.arms.map(a => [a.key, a]));
-const COMPETITORS = DATA.arms.filter(a => a.key !== "ours_v2");
-
-function fmtTime(sec) {
-  if (!isFinite(sec) || sec < 0) return "00:00";
-  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
-  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-}
-
-function noteClass(armKey, metrics) {
-  if (armKey === "ours_v2") return "good";
-  const m = metrics[armKey];
-  if (m.ov > 0 || m.oob > 5 || m.td < 0.35) return "bad";
-  return "";
-}
-
-function renderCases() {
-  const mount = document.getElementById("casesMount");
-  DATA.cases.forEach((c, idx) => {
-    const card = document.createElement("article");
-    card.className = "case-card";
-    card.dataset.pid = c.pid;
-    let curLeft = c.default_left;
-    let quadMode = false;
-
-    const pillsHtml = COMPETITORS.map(a =>
-      `<button class="arm-pill${a.key === curLeft ? " active" : ""}" data-arm="${a.key}">${a.name}<span class="v">${a.venue}</span></button>`
-    ).join("");
-
-    card.innerHTML = `
-      <div class="case-head">
-        <div class="case-title-wrap">
-          <span class="tag">${c.lang}</span>
-          <span class="tag gray">${c.domain}</span>
-          <h3>Case ${idx + 1} · ${c.title}</h3>
-          <span class="tag gray" style="font-family:monospace">${c.pid}</span>
-        </div>
-        <div style="display:flex;gap:8px">
-          <button class="mode-btn">四方法同屏</button>
-          <button class="full-btn">全屏放大</button>
-        </div>
+  <!-- Interactive Video Theater -->
+  <section class="section" id="theater">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title">一、高清视频同屏对比（PRISM-Fresh400 锁定盲测真片）</h2>
+        <p class="sec-sub">全部视频均为真实 Manim 渲染的 854×480 原片，无任何后期剪辑或内部变量水印。左侧可自由切换对比对手（含 TEA ACL 2025 多轮调试、确定性布局基线、原始基座），右侧为我方 1× 单次生成。</p>
       </div>
-      <div class="case-highlight"><b>看点：</b>${c.highlight}</div>
-      <div class="switch-bar">
-        <div class="arm-pills">
-          <span class="pill-lbl">左侧切换对比方法：</span>
-          ${pillsHtml}
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" data-filter="all" type="button">全部 7 个精选案例</button>
+      <button class="filter-btn" data-filter="win" type="button">动画与去重叠大胜 (4)</button>
+      <button class="filter-btn" data-filter="crash" type="button">单次修复崩溃 (2)</button>
+      <button class="filter-btn" data-filter="honest" type="button">诚实反例 / 边界 (1)</button>
+    </div>
+
+    <div class="case-grid" id="caseGrid"></div>
+
+    <div class="theater">
+      <div class="theater-head">
+        <div>
+          <div class="theater-title" id="tTitle">加载中...</div>
+          <div class="theater-desc" id="tDesc"></div>
         </div>
-      </div>
-      <div class="player-wrap">
-        <div class="stage"></div>
         <div class="sync-bar">
-          <button class="primary play-btn">▶ 同步播放</button>
-          <button class="restart-btn" title="从头播放">↺ 从头</button>
-          <input type="range" class="scrubber" min="0" max="1000" value="0">
-          <span class="sync-time">00:00 / 00:00</span>
-          <select class="speed-sel" title="播放倍速">
-            <option value="0.75">0.75×</option>
-            <option value="1" selected>1.0×</option>
-            <option value="1.5">1.5×</option>
+          <button class="ctrl-btn primary" id="btnPlayPause" type="button">▶ 同步播放</button>
+          <button class="ctrl-btn" id="btnRestart" type="button">↺ 从头同步</button>
+          <select class="speed-sel" id="speedSel" aria-label="播放倍速">
+            <option value="0.75">0.75× 倍速</option>
+            <option value="1" selected>1.0× 原速</option>
+            <option value="1.5">1.5× 倍速</option>
+            <option value="2">2.0× 倍速</option>
           </select>
         </div>
       </div>
-      <details class="prompt-details">
-        <summary>查看原始讲义输入 Prompt</summary>
-        <pre></pre>
-      </details>
-    `;
-    card.querySelector(".prompt-details pre").textContent = c.prompt;
 
-    const stage = card.querySelector(".stage");
-    const playBtn = card.querySelector(".play-btn");
-    const scrubber = card.querySelector(".scrubber");
-    const timeEl = card.querySelector(".sync-time");
-    const speedSel = card.querySelector(".speed-sel");
-    const modeBtn = card.querySelector(".mode-btn");
-    const switchBar = card.querySelector(".switch-bar");
-    let videos = [];
-
-    function makePane(armKey) {
-      const a = ARM_MAP[armKey];
-      const isOurs = armKey === "ours_v2";
-      const cls = noteClass(armKey, c.metrics);
-      const pane = document.createElement("div");
-      pane.className = "pane" + (isOurs ? " ours" : "");
-      pane.innerHTML = `
-        <div class="pane-bar">
-          <div class="pane-name">
-            ${a.name} <span class="tag ${isOurs ? "green" : ""}">${a.venue}</span>
+      <div class="vid-grid">
+        <!-- Left: Competitor -->
+        <div class="vid-pane">
+          <div class="pane-top">
+            <span class="pane-role">对比基线（可切换）</span>
+            <div class="method-tabs" id="leftTabs">
+              <button class="mtab active" data-method="tea_r2" type="button">TEA (ACL 2025 · 3×调试)</button>
+              <button class="mtab" data-method="routeA" type="button">确定性布局（零训练）</button>
+              <button class="mtab" data-method="base_raw" type="button">27B 原始基座</button>
+            </div>
           </div>
-          <div class="pane-note ${cls}">${c.arm_notes[armKey]}</div>
+          <div class="vid-frame">
+            <video id="vidLeft" controls playsinline preload="metadata"></video>
+            <div class="crash-box" id="crashLeft" style="display:none;">
+              <div class="crash-icon">⚠️</div>
+              <div class="crash-title">运行时代码崩溃 · 未生成可播放视频</div>
+              <div class="crash-sub" id="crashSub">该基线在真实 Manim 渲染阶段抛出异常，无 MP4 产出。</div>
+              <button class="crash-tip" id="btnSwitchTea" type="button">点击切换查看 TEA (ACL 2025) 多轮修崩结果 →</button>
+            </div>
+          </div>
+          <div class="status-row">
+            <div class="badges" id="badgesLeft"></div>
+            <span style="color:var(--muted);font-size:12px;" id="durLeft"></span>
+          </div>
         </div>
-        <video src="${c.videos[armKey]}" poster="${c.videos[armKey].replace('.mp4','.jpg')}" preload="metadata" muted loop playsinline controls></video>
-      `;
-      return pane;
+
+        <!-- Right: Ours -->
+        <div class="vid-pane ours">
+          <div class="pane-top">
+            <span class="pane-role">本文方法（1× 单次生成）</span>
+            <div class="method-tabs" id="rightTabs">
+              <button class="mtab active" data-method="ours_dual" type="button">双信号 VLM 版（推荐）</button>
+              <button class="mtab" data-method="ours_0vlm" type="button">零 VLM 极简版</button>
+            </div>
+          </div>
+          <div class="vid-frame">
+            <video id="vidRight" controls playsinline preload="metadata"></video>
+          </div>
+          <div class="status-row">
+            <div class="badges" id="badgesRight"></div>
+            <span style="color:var(--muted);font-size:12px;" id="durRight"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-panel">
+        <div>
+          <div class="prompt-label">输入讲义原文（来自 PRISM-Fresh400 锁定盲测集）</div>
+          <div class="prompt-text" id="tPrompt"></div>
+        </div>
+        <div>
+          <div class="prompt-label">本案例核心看点与客观盲审记录</div>
+          <div class="prompt-text" id="tTakeaway"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Battlefield Tables -->
+  <section class="section" id="results">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title">二、主战场实测榜单（PRISM-Fresh400 锁定盲测 &amp; 跨基准迁移）</h2>
+        <p class="sec-sub">所有指标均按 PRISM 官方严格口径统一测算（600 秒场景图审计 + 300 秒真实 MP4 渲染），彻底弃用晦涩的内部变量命名。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="glossary">
+        <div><strong>真实出片率 (↑)：</strong>完整 Manim 渲染成功生成可播 MP4 的比例。</div>
+        <div><strong>空间通过率 (↑)：</strong>全程无画框越界、无图文重叠、无遮挡溢出的比例。</div>
+        <div><strong>端到端通过率 (↑)：</strong>同时满足「真实出片 + 空间通过」的开箱可用比例。</div>
+        <div><strong>实质图元数 (↑)：</strong>实际渲染的几何图形/坐标系/箭头均值，检验是否退化为纯文 PPT。</div>
+        <div><strong>视觉丰富度 (uPADVC ↑)：</strong>PRISM 官方无条件非文字视觉质量分（崩溃计 0）。</div>
+        <div><strong>动态度 (uTD ↑)：</strong>PRISM 官方无条件帧间动态变化分（崩溃计 0）。</div>
+      </div>
+
+      <div class="tbl-tabs" id="tblTabs">
+        <button class="tbl-tab active" data-pane="paneMain" type="button">主战场：PRISM-Fresh400（含 TEA / SGA）</button>
+        <button class="tbl-tab" data-pane="paneBlind" type="button">隔离 24 题 7 维视觉盲审</button>
+        <button class="tbl-tab" data-pane="paneXfer" type="button">跨基准 MMMC-117 &amp; 奖励消融</button>
+      </div>
+
+      <!-- Pane 1: Main PRISM-Fresh400 -->
+      <div class="tbl-pane active" id="paneMain">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>方法（锁定盲测集 PRISM-Fresh400，N = 400）</th>
+                <th class="num">生成轮次</th>
+                <th class="num">真实出片率 ↑</th>
+                <th class="num">空间通过率 ↑</th>
+                <th class="num">端到端通过率 ↑</th>
+                <th class="num">图文重叠率 ↓</th>
+                <th class="num">实质图元数</th>
+                <th class="num">视觉丰富度 ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-subhead"><td colspan="8">强视觉底座：SenseNova-6.8-Code2Video (27B)</td></tr>
+              <tr>
+                <td>SenseNova-27B 原始基座（无布局修正）<span class="tag-v">2026 开源</span></td>
+                <td class="num">1×</td>
+                <td class="num">60.25%</td>
+                <td class="num">49.00%</td>
+                <td class="num">23.25%</td>
+                <td class="num">24.00%</td>
+                <td class="num">5.43</td>
+                <td class="num">0.0364</td>
+              </tr>
+              <tr>
+                <td>TEA 报错自调试循环 · 原生输出<span class="tag-v venue">ACL 2025 Oral</span></td>
+                <td class="num">最多 3×</td>
+                <td class="num best">87.50%</td>
+                <td class="num">39.00%</td>
+                <td class="num">31.50%</td>
+                <td class="num">33.00%</td>
+                <td class="num best">6.52</td>
+                <td class="num">0.0524</td>
+              </tr>
+              <tr>
+                <td>SGA 符号场景图修补 · 第 1 轮原生输出<span class="tag-v venue">2026</span></td>
+                <td class="num">最多 4×</td>
+                <td class="num">评测收尾中</td>
+                <td class="num">53.25%</td>
+                <td class="num">评测收尾中</td>
+                <td class="num">36.00%</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+              </tr>
+              <tr>
+                <td>TEA 报错自调试 + 免费接入本文确定性布局引擎</td>
+                <td class="num">最多 3×</td>
+                <td class="num">渲染收尾中</td>
+                <td class="num">75.00%</td>
+                <td class="num">渲染收尾中</td>
+                <td class="num">21.50%</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+              </tr>
+              <tr>
+                <td>确定性布局修正（零训练基线）</td>
+                <td class="num">1×</td>
+                <td class="num">60.50%</td>
+                <td class="num">78.00%</td>
+                <td class="num">45.50%</td>
+                <td class="num">16.50%</td>
+                <td class="num">5.27</td>
+                <td class="num">0.0916</td>
+              </tr>
+              <tr>
+                <td>符号几何强化学习（单轮，无渲染门控）</td>
+                <td class="num">1×</td>
+                <td class="num">73.25%</td>
+                <td class="num">81.00%</td>
+                <td class="num">57.75%</td>
+                <td class="num">16.25%</td>
+                <td class="num">4.38</td>
+                <td class="num">0.1120</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>渲染验证残差 GRPO · 零 VLM 极简版</strong><span class="tag-v ours">本文 · 两轮</span></td>
+                <td class="num"><strong>1×</strong></td>
+                <td class="num">83.25%</td>
+                <td class="num">81.50%</td>
+                <td class="num">66.50%</td>
+                <td class="num">16.25%</td>
+                <td class="num">4.68</td>
+                <td class="num best">0.1668</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>渲染验证残差 GRPO · 双信号 VLM 版</strong><span class="tag-v ours">本文 · 两轮</span></td>
+                <td class="num"><strong>1×</strong></td>
+                <td class="num"><strong>85.75%</strong></td>
+                <td class="num best">84.00%</td>
+                <td class="num best">70.75%</td>
+                <td class="num best">13.75%</td>
+                <td class="num">4.15</td>
+                <td class="num">0.1661</td>
+              </tr>
+              <tr class="row-subhead"><td colspan="8">监督微调底座：PRISM-SFT-14B（NeurIPS 2026 D&amp;B 基准配方）</td></tr>
+              <tr>
+                <td>PRISM-SFT-14B 原始基座（无布局修正）</td>
+                <td class="num">1×</td>
+                <td class="num">90.00%</td>
+                <td class="num">50.50%</td>
+                <td class="num">43.25%</td>
+                <td class="num">18.25%</td>
+                <td class="num">2.98</td>
+                <td class="num">0.0820</td>
+              </tr>
+              <tr>
+                <td>确定性布局修正（零训练基线）</td>
+                <td class="num">1×</td>
+                <td class="num">90.00%</td>
+                <td class="num">85.75%</td>
+                <td class="num">77.75%</td>
+                <td class="num">12.75%</td>
+                <td class="num">2.85</td>
+                <td class="num">0.1671</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>渲染验证残差 GRPO · 零 VLM 极简版</strong><span class="tag-v ours">本文 · 两轮</span></td>
+                <td class="num"><strong>1×</strong></td>
+                <td class="num">94.50%</td>
+                <td class="num">89.75%</td>
+                <td class="num">84.75%</td>
+                <td class="num best">9.00%</td>
+                <td class="num">2.45</td>
+                <td class="num">0.2049</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>渲染验证残差 GRPO · 双信号 VLM 版</strong><span class="tag-v ours">本文 · 两轮</span></td>
+                <td class="num"><strong>1×</strong></td>
+                <td class="num best">95.00%</td>
+                <td class="num best">90.00%</td>
+                <td class="num best">85.25%</td>
+                <td class="num">9.50%</td>
+                <td class="num">3.11</td>
+                <td class="num best">0.2057</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-note">
+          注：<strong>Code2Video (ICML 2026) VLM Critic 多轮精修</strong>（334 条已 100% 语法通过）及 <strong>SGA 第 2 轮</strong>正在实时 CPU 渲染评测中，完工后自动补入本表。
+          配对 McNemar 检验：27B 双信号版相对零训练布局基线，端到端通过率 <strong>+25.25 pp (p = 2.93×10⁻¹⁵)</strong>、真实出片率 <strong>+25.25 pp (p = 8.64×10⁻²⁰)</strong>；零 VLM 版已贡献 85%–95% 主增益（p = 3.34×10⁻¹¹）。
+        </p>
+      </div>
+
+      <!-- Pane 2: Blind Review -->
+      <div class="tbl-pane" id="paneBlind">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>盲审方法（n = 24 分层抽样，固定种子，随机置盲）</th>
+                <th class="num">渲染成功</th>
+                <th class="num">正确性</th>
+                <th class="num">可读性</th>
+                <th class="num">视觉美观</th>
+                <th class="num">教学清晰度</th>
+                <th class="num">无条件均分 ↑</th>
+                <th class="num">错图/乱画 ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>PRISM-SFT-14B + 确定性布局修正（零训练）</td>
+                <td class="num">21 / 24</td>
+                <td class="num">3.29</td>
+                <td class="num">3.12</td>
+                <td class="num">2.08</td>
+                <td class="num">2.17</td>
+                <td class="num">2.48</td>
+                <td class="num">14.3%</td>
+              </tr>
+              <tr>
+                <td>PRISM-SFT-14B + 本文双信号 VLM 版（1×）</td>
+                <td class="num best">23 / 24</td>
+                <td class="num">3.50</td>
+                <td class="num best">3.42</td>
+                <td class="num">2.29</td>
+                <td class="num">2.38</td>
+                <td class="num">2.68</td>
+                <td class="num">13.0%</td>
+              </tr>
+              <tr>
+                <td>SenseNova-27B + 确定性布局修正（零训练）</td>
+                <td class="num">16 / 24</td>
+                <td class="num">2.79</td>
+                <td class="num">2.12</td>
+                <td class="num">1.92</td>
+                <td class="num">2.04</td>
+                <td class="num">2.18</td>
+                <td class="num">12.5%</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>SenseNova-27B + 本文双信号 VLM 版（1×）</strong><span class="tag-v ours">11/24 最佳</span></td>
+                <td class="num">20 / 24</td>
+                <td class="num best">3.58</td>
+                <td class="num">3.21</td>
+                <td class="num best">2.54</td>
+                <td class="num best">2.92</td>
+                <td class="num best">2.85</td>
+                <td class="num best">0.0%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-note">
+          <strong>客观透明披露：</strong>① 本表为隔离 AI 独立 7 维盲审（严禁使用训练期 VLM 模型），<strong>真实人工双盲评测尚未开展</strong>。
+          ② 即使剔除全部修崩溃红利、仅对比 27B 双方均成功出片的 15 题，本文方法仍净胜 +0.133，其中可读性 <strong>+0.67 (3.19 → 3.85)</strong>、教学清晰度 <strong>+0.40 (3.06 → 3.50)</strong>、错图率 <strong>12.5% → 0.0%</strong>；诚实权衡为图形相关性轻度回落 -0.33（模型更稳健保守）。14B 双出片子集与零训练基线基本打平（-0.036）。
+        </p>
+      </div>
+
+      <!-- Pane 3: Cross-Benchmark & RL Ablation -->
+      <div class="tbl-pane" id="paneXfer">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>跨基准迁移 &amp; 内部 RL 奖励构造消融（已落地结果）</th>
+                <th class="num">真实出片率 ↑</th>
+                <th class="num">空间通过率 ↑</th>
+                <th class="num">端到端通过率 ↑</th>
+                <th class="num">图文重叠率 ↓</th>
+                <th class="num">动态度 (uTD) ↑</th>
+                <th class="num">视觉丰富度 ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-subhead"><td colspan="7">跨基准零样本测试：MMMC-117（Code2Video ICML 2026 官方基准，N = 117，600s/300s 零超时污染）</td></tr>
+              <tr>
+                <td>PRISM-SFT-14B 原始基座（无布局修正）</td>
+                <td class="num">85.47%</td>
+                <td class="num">14.53%</td>
+                <td class="num">12.82%</td>
+                <td class="num">52.14%</td>
+                <td class="num">0.1728</td>
+                <td class="num">0.0210</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>PRISM-SFT-14B + 确定性布局修正（零训练）</strong><span class="tag-v ours">3.7× 端到端</span></td>
+                <td class="num">85.47%</td>
+                <td class="num best">48.72%</td>
+                <td class="num best">47.01%</td>
+                <td class="num best">35.90%</td>
+                <td class="num best">0.4029</td>
+                <td class="num best">0.1951</td>
+              </tr>
+              <tr class="row-subhead"><td colspan="7">内部 RL 奖励构造消融（SenseNova-27B，单轮同源 96 步，PRISM-Fresh400，N = 400）</td></tr>
+              <tr>
+                <td>GDPO 全局解耦多目标基线<span class="tag-v venue">ICML 2026</span></td>
+                <td class="num">—</td>
+                <td class="num">77.25%</td>
+                <td class="num">59.25%</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+              </tr>
+              <tr>
+                <td>单标量词典式 GRPO（消融基线）</td>
+                <td class="num">75.75%</td>
+                <td class="num best">83.50%</td>
+                <td class="num best">64.50%</td>
+                <td class="num">13.25%</td>
+                <td class="num">0.4091</td>
+                <td class="num">0.1225</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>Cascade-GRPO · 早退 VLM 级联版（省 63.4% VLM 算力）</strong><span class="tag-v ours">单轮消融</span></td>
+                <td class="num best">79.75%</td>
+                <td class="num">80.00%</td>
+                <td class="num">64.00%</td>
+                <td class="num">—</td>
+                <td class="num best">0.4328</td>
+                <td class="num">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-note">
+          注：MMMC-117 其余 5 臂（含 27B 与 14B 强化学习版）及 TEB-240 跨基准已全部生成完毕，正在 0 卡 CPU 排队评测；RL 奖励消融的零泄漏修正版（ZL-Cascade-GRPO）6 臂终表正在最后 PADVC 收尾。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method Visual Diagram -->
+  <section class="section" id="method">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title">三、核心方法机制：为什么 1× 单次生成能打赢多轮返工？</h2>
+        <p class="sec-sub">奥卡姆极简两层分工——确定性规则处理画框缩放，残差强化学习专攻真实崩溃与结构重叠。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="arch-grid">
+        <div class="arch-step s1">
+          <div class="arch-num">1</div>
+          <h3>第一层：确定性布局引擎（零训练）</h3>
+          <p>在 Manim 脚本外层注入轻量 AST 布局封装，自适应缩放越界场景与文本边距。零训练、零图元流失即可把画框越界（OOB）从 <strong>32%–36% 降至 0.0%</strong>，但无法修复代码运行时崩溃或复杂图文碰撞。</p>
+        </div>
+        <div class="arch-step s2">
+          <div class="arch-num">2</div>
+          <h3>第二层：渲染验证残差 GRPO</h3>
+          <p>训练期在部署态封装下执行<strong>完整 Manim MP4 渲染硬门控</strong>（崩溃或源码泄露严格 0 分），堵死传统审计漏洞；配合渲染后场景图保留（零 VLM）或校准视觉评分，彻底根治黑底白字 PPT 退化。</p>
+        </div>
+        <div class="arch-step s3">
+          <div class="arch-num">3</div>
+          <h3>为什么优于多轮自调试（TEA / SGA）？</h3>
+          <p>实测表明，仅靠运行时报错回传修复（TEA ACL 2025）虽能把出片率拉到 87.5%，却让空间通过率反跌至 <strong>39.0%</strong>（重叠飙升至 33%）；本文在训练期一次性内化「可渲染 + 无重叠」结构先验，推理期 <strong>1× 即可稳定出片</strong>。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Code-to-Video Research Showcase · 数据来源：PRISM-Fresh400 (N=400) 与 MMMC-117 (N=117) 官方评测</span>
+    <span><a href="trajectory.html" target="_blank">查看完整探索与决策轨迹 ↗</a></span>
+  </footer>
+</main>
+
+<script>
+const CASES = [
+  {
+    id: "PRISM-ZH-001757",
+    title: "六度空间：BFS 六层扩散验证",
+    category: "数学与算法",
+    bucket: "win",
+    tagText: "动画质变 · 全场最高 4.71/5",
+    tagCls: "win",
+    summary: "基线输出拥挤静态三行图（3.43/5），我方 1× 单次生成清晰 6 层同心径向 BFS 扩散动画，拿下 24 题盲审全场最高分 4.71/5.0。",
+    prompt: "### 六度空间：验证方法（BFS 六层搜索）\n* 算法思路：\n  - 任取起始顶点 v。\n  - 从 v 开始做 BFS，扩展到第 6 层为止。\n  - 统计距离 v 不超过 6 的顶点数量，计算覆盖比例。\n* 结果含义：用覆盖比例估计“六度分隔”成立的概率。",
+    takeaway: "盲审得分：确定性基线 3.43 → 本文双信号版 4.71（+1.28，全场最高）。\n左侧基线与 TEA (ACL 2025) 均停留在拥挤静态示意；右侧本文方法自动构建多层同心径向扩散图，文字与动画分区清晰、零重叠。",
+    methods: {
+      base_raw:  { ok: true,  sp: 1, dur: 19.1, note: "原生静态拥挤图" },
+      tea_r2:    { ok: true,  sp: 1, dur: 19.1, note: "未崩溃故与基线同" },
+      routeA:    { ok: true,  sp: 1, dur: 19.1, blind: "盲审 3.43 / 5.0" },
+      ours_0vlm: { ok: true,  sp: 1, dur: 18.7, note: "零 VLM 版稳定清晰" },
+      ours_dual: { ok: true,  sp: 1, dur: 96.5, blind: "盲审 4.71 / 5.0 ★全场最高" }
     }
-
-    function mountStage() {
-      stage.innerHTML = "";
-      stage.classList.toggle("quad", quadMode);
-      switchBar.style.display = quadMode ? "none" : "flex";
-      const keys = quadMode ? ["base", "prism_sft", "geosvg", "ours_v2"] : [curLeft, "ours_v2"];
-      keys.forEach(k => stage.appendChild(makePane(k)));
-      videos = Array.from(stage.querySelectorAll("video"));
-      const spd = parseFloat(speedSel.value);
-      let syncing = false;
-      videos.forEach(v => {
-        v.playbackRate = spd;
-        v.addEventListener("loadedmetadata", updateDuration);
-        v.addEventListener("play", () => {
-          if (syncing) return;
-          syncing = true;
-          playBtn.textContent = "⏸ 暂停";
-          Promise.all(videos.filter(o => o !== v && o.paused).map(o => o.play().catch(()=>{})))
-            .finally(() => { syncing = false; });
-        });
-        v.addEventListener("pause", () => {
-          if (syncing) return;
-          if (videos.every(o => o.paused)) playBtn.textContent = "▶ 同步播放";
-        });
-      });
-      if (videos[0]) {
-        videos[0].addEventListener("timeupdate", () => {
-          const dur = maxDur();
-          if (dur > 0) {
-            scrubber.value = Math.min(1000, Math.round((videos[0].currentTime / dur) * 1000));
-            timeEl.textContent = `${fmtTime(videos[0].currentTime)} / ${fmtTime(dur)}`;
-          }
-        });
-      }
-      scrubber.value = 0;
-      timeEl.textContent = "00:00 / 00:00";
-      playBtn.textContent = "▶ 同步播放";
+  },
+  {
+    id: "PRISM-ZH-001214",
+    title: "残差神经网络（ResNet）跳跃连接",
+    category: "深度学习结构图",
+    bucket: "win",
+    tagText: "去重叠大胜 · 2.29 → 3.57",
+    tagCls: "win",
+    summary: "原始基座、TEA 与零训练布局基线均出现严重文字-方框碰撞（空间审计未过），我方 1× 单次生成零重叠三段流畅过渡动画。",
+    prompt: "# 第七讲：残差神经网络的提出\n本讲介绍残差网络如何缓解深层网络训练困难。\n## 残差学习的基本思想\n假设期望映射为 H(x)，残差块学习 F(x) = H(x) - x，通过跳跃连接（Skip Connection）输出 H(x) = F(x) + x。",
+    takeaway: "盲审得分：确定性基线 2.29 → 本文双信号版 3.57（+1.28 独胜）。\n这例直观展示了确定性布局引擎的边界：当内部模块与标注互相重叠时，仅靠等比缩放无法解开；本文残差 RLVR 让模型在 1× 生成阶段就规划出干净的三段式跳跃连接动画。",
+    methods: {
+      base_raw:  { ok: true,  sp: 0, dur: 18.6, note: "严重图文碰撞" },
+      tea_r2:    { ok: true,  sp: 0, dur: 18.6, note: "TEA 未修复重叠" },
+      routeA:    { ok: true,  sp: 0, dur: 18.6, blind: "盲审 2.29 / 5.0 · 严重重叠" },
+      ours_0vlm: { ok: true,  sp: 1, dur: 28.9, note: "零 VLM 零重叠通过" },
+      ours_dual: { ok: true,  sp: 1, dur: 30.8, blind: "盲审 3.57 / 5.0 · 零重叠独胜" }
     }
-
-    function maxDur() {
-      return Math.max(0, ...videos.map(v => isFinite(v.duration) ? v.duration : 0));
+  },
+  {
+    id: "PRISM-EN-002453",
+    title: "Clock Synchronization Precision（时钟同步精度）",
+    category: "英文数学公式",
+    bucket: "crash",
+    tagText: "修崩溃 + 反超 TEA 碰撞",
+    tagCls: "crash",
+    summary: "27B 基座与零训练基线直接崩溃；TEA (ACL 2025) 多轮调试后虽出片，但黄色公式框严重压穿上方文字；我方 1× 一次出片且零碰撞。",
+    prompt: "#### Clock Synchronization Precision\nThe precision of physical clock synchronization is limited by the variability of network latency (Jitter). If the minimum possible round-trip time (RTT) is min, and the measured delay is R, then ε ≈ R/2 - min/2.",
+    takeaway: "最典型的三方实证对比：\n1. 原始基座 & 零训练确定性布局：代码崩溃无视频（0.0 分）；\n2. TEA (ACL 2025, 多轮报错修崩)：修通了代码，但空间审计失败（黄框直接压住上方文字）；\n3. 本文 1× 单次生成：零 VLM 与双信号版均一次无错出片、空间通过，盲审 3.86 / 5.0。",
+    methods: {
+      base_raw:  { ok: false, sp: 0, dur: 0,    note: "Manim 渲染崩溃" },
+      tea_r2:    { ok: true,  sp: 0, dur: 13.9, note: "多轮修通但黄框压穿文字" },
+      routeA:    { ok: false, sp: 0, dur: 0,    blind: "崩溃无产出 (0.0 / 5.0)" },
+      ours_0vlm: { ok: true,  sp: 1, dur: 13.4, note: "1× 一次出片 · 空间通过" },
+      ours_dual: { ok: true,  sp: 1, dur: 18.6, blind: "盲审 3.86 / 5.0 · 1× 零碰撞" }
     }
-    function updateDuration() {
-      const d = maxDur();
-      if (d > 0) timeEl.textContent = `${fmtTime(videos[0]?.currentTime || 0)} / ${fmtTime(d)}`;
+  },
+  {
+    id: "PRISM-ZH-002061",
+    title: "二叉树前序遍历：迭代栈实现思路",
+    category: "动态代码讲解",
+    bucket: "win",
+    tagText: "动态教学大胜 · 2.43 → 3.86",
+    tagCls: "win",
+    summary: "左侧步骤列表 + 右侧深色代码卡片分区排布，动画节奏利落清晰，盲审跃升 +1.43 分（2.43 → 3.86 / 5.0）。",
+    prompt: "#### 迭代实现思路\n迭代法利用栈结构来模拟递归过程：\n1. 将根节点压入栈\n2. 弹出栈顶节点，访问它\n3. 先压右节点，再压左节点（这样左节点在栈顶先被访问）\n4. 重复直到栈为空（附 Python 代码实现）",
+    takeaway: "盲审得分：确定性基线 2.43 → 本文双信号版 3.86（+1.43）。\n本文方法将文字步骤与 Python 代码框左右对称分栏，字号可读性高、高亮层次清楚，没有把大段代码和文字挤在一起。",
+    methods: {
+      base_raw:  { ok: true,  sp: 1, dur: 15.4, note: "布局较杂乱" },
+      tea_r2:    { ok: true,  sp: 1, dur: 15.4, note: "未崩溃故与基线同" },
+      routeA:    { ok: true,  sp: 1, dur: 15.4, blind: "盲审 2.43 / 5.0" },
+      ours_0vlm: { ok: true,  sp: 1, dur: 8.5,  note: "零 VLM 简洁清晰" },
+      ours_dual: { ok: true,  sp: 1, dur: 7.1,  blind: "盲审 3.86 / 5.0 · 分栏清晰" }
     }
+  },
+  {
+    id: "PRISM-ZH-003334",
+    title: "博弈论：正规形博弈三要素",
+    category: "概念框架讲解",
+    bucket: "crash",
+    tagText: "单次修崩溃独胜 · 0 → 3.86",
+    tagCls: "crash",
+    summary: "原始基座与确定性布局基线双双崩溃无产出，我方 1× 单次生成一次跑通并完整展示正规形博弈三要素流程（盲审 3.86/5.0 独胜）。",
+    prompt: "### 学习结果要求：能够读懂并构建基本博弈模型\n学习结束时，应能识别并书写出正规形博弈的三要素（参与者、策略空间、收益函数），并理解其物理含义与形式化描述的必要性。",
+    takeaway: "盲审得分：确定性基线崩溃 (0.0) → 本文双信号版 3.86 / 5.0 独胜。\n可点击左侧切换对比「27B 原始基座（崩溃）」与「TEA (ACL 2025) 多轮调试」，直观看到我方 1× 单次生成无需多轮返工即可稳定出片。",
+    methods: {
+      base_raw:  { ok: false, sp: 0, dur: 0,    note: "Manim 渲染崩溃" },
+      tea_r2:    { ok: true,  sp: 1, dur: 16.7, note: "需多轮报错调试才出片" },
+      routeA:    { ok: false, sp: 0, dur: 0,    blind: "崩溃无产出 (0.0 / 5.0)" },
+      ours_0vlm: { ok: true,  sp: 1, dur: 14.4, note: "1× 一次稳定出片" },
+      ours_dual: { ok: true,  sp: 1, dur: 13.7, blind: "盲审 3.86 / 5.0 · 1× 独胜" }
+    }
+  },
+  {
+    id: "PRISM-EN-000064",
+    title: "tracert (Windows) vs traceroute (Linux/macOS)",
+    category: "英文双栏对比图",
+    bucket: "win",
+    tagText: "全基线未过 · 我方唯一空间通过",
+    tagCls: "win",
+    summary: "原始基座、TEA、确定性布局与零 VLM 版在空间审计上均未通过，本文双信号 VLM 版以双栏色卡对比形式唯一通过空间审计（盲审 4.29/5.0）。",
+    prompt: "### tracert (Windows) vs traceroute (Linux/macOS) Intuitive Differences\nWindows defaults to ICMP Echo Request, whereas Unix-like systems (Linux/macOS) default to UDP probes to high port numbers.",
+    takeaway: "盲审得分：确定性基线 4.14（空间审计未过）→ 本文双信号版 4.29 / 5.0（5 个版本中唯一同时通过渲染与空间审计）。\n左右分色卡片直观对比 ICMP 与 UDP 探测协议，视觉清爽无拥挤。",
+    methods: {
+      base_raw:  { ok: true,  sp: 0, dur: 12.1, note: "空间审计未过" },
+      tea_r2:    { ok: true,  sp: 0, dur: 12.1, note: "空间审计未过" },
+      routeA:    { ok: true,  sp: 0, dur: 12.1, blind: "盲审 4.14 · 空间未过" },
+      ours_0vlm: { ok: true,  sp: 0, dur: 11.9, note: "空间审计未过" },
+      ours_dual: { ok: true,  sp: 1, dur: 7.9,  blind: "盲审 4.29 / 5.0 · 唯一全通过" }
+    }
+  },
+  {
+    id: "PRISM-ZH-004144",
+    title: "逆矩阵的行列式证明（诚实反例）",
+    category: "诚实边界展示",
+    bucket: "honest",
+    tagText: "诚实反例 · 确定性基线更优",
+    tagCls: "honest",
+    summary: "拒绝只报喜不报忧：本题中零训练确定性布局基线完成了更流畅的三步代数证明（4.43/5.0），优于本文模型尾帧的轻度行挤占（3.29/5.0）。",
+    prompt: "#### 逆矩阵的行列式\n若矩阵 A 可逆，则 |A⁻¹| = 1 / |A|。（由 A · A⁻¹ = I 两边取行列式推导）",
+    takeaway: "盲审得分：确定性基线 4.43 > 本文双信号版 3.29。\n保留本例用于客观呈现方法边界：对原生代码已较规整的短代数推导，确定性布局基线本身即可输出极高质量，RL 并非在每一道单题上都绝对占优。",
+    methods: {
+      base_raw:  { ok: true,  sp: 0, dur: 11.9, note: "原生轻微越界" },
+      tea_r2:    { ok: true,  sp: 0, dur: 11.9, note: "原生轻微越界" },
+      routeA:    { ok: true,  sp: 1, dur: 11.9, blind: "盲审 4.43 / 5.0 ★本题更优" },
+      ours_0vlm: { ok: true,  sp: 1, dur: 11.5, note: "零 VLM 空间通过" },
+      ours_dual: { ok: true,  sp: 1, dur: 13.0, blind: "盲审 3.29 / 5.0 · 尾帧略挤" }
+    }
+  }
+];
 
-    playBtn.addEventListener("click", () => {
-      const anyPlaying = videos.some(v => !v.paused);
-      if (anyPlaying) {
-        videos.forEach(v => v.pause());
-        playBtn.textContent = "▶ 同步播放";
-      } else {
-        videos.forEach(v => v.play().catch(()=>{}));
-        playBtn.textContent = "⏸ 暂停";
-      }
-    });
+let curCaseIdx = 0;
+let curFilter = "all";
+let leftMethod = "tea_r2";
+let rightMethod = "ours_dual";
 
-    card.querySelector(".restart-btn").addEventListener("click", () => {
-      videos.forEach(v => { v.currentTime = 0; v.play().catch(()=>{}); });
-      playBtn.textContent = "⏸ 暂停";
-    });
+const $ = (id) => document.getElementById(id);
 
-    scrubber.addEventListener("input", () => {
-      const d = maxDur();
-      const t = (scrubber.value / 1000) * d;
-      videos.forEach(v => {
-        if (isFinite(v.duration)) v.currentTime = Math.min(t, Math.max(0, v.duration - 0.05));
-      });
-      timeEl.textContent = `${fmtTime(t)} / ${fmtTime(d)}`;
-    });
-
-    speedSel.addEventListener("change", () => {
-      const spd = parseFloat(speedSel.value);
-      videos.forEach(v => v.playbackRate = spd);
-    });
-
-    card.querySelectorAll(".arm-pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        card.querySelectorAll(".arm-pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        curLeft = btn.dataset.arm;
-        const wasPlaying = videos.some(v => !v.paused);
-        mountStage();
-        if (wasPlaying) videos.forEach(v => v.play().catch(()=>{}));
-      });
-    });
-
-    modeBtn.addEventListener("click", () => {
-      quadMode = !quadMode;
-      modeBtn.classList.toggle("active", quadMode);
-      modeBtn.textContent = quadMode ? "返回双视频并排" : "四方法同屏";
-      mountStage();
-    });
-
-    card.querySelector(".full-btn").addEventListener("click", () => {
-      openTheater(c, quadMode ? ["base", "prism_sft", "geosvg", "ours_v2"] : [curLeft, "ours_v2"]);
-    });
-
-    mountStage();
-    mount.appendChild(card);
+function renderCaseGrid() {
+  const grid = $("caseGrid");
+  grid.innerHTML = "";
+  CASES.forEach((c, idx) => {
+    if (curFilter !== "all" && c.bucket !== curFilter) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "case-card" + (idx === curCaseIdx ? " active" : "");
+    btn.innerHTML = `
+      <div class="case-top">
+        <span class="case-id">${c.id}</span>
+        <span class="case-tag ${c.tagCls}">${c.tagText}</span>
+      </div>
+      <div class="case-title">${c.title}</div>
+      <div class="case-meta"><span>${c.category}</span><span>点击切换播放</span></div>
+    `;
+    btn.onclick = () => { curCaseIdx = idx; renderCaseGrid(); loadTheater(); };
+    grid.appendChild(btn);
   });
 }
 
-function openTheater(c, keys) {
-  const dlg = document.getElementById("theater");
-  document.getElementById("theaterTitle").textContent = `${c.title} (${c.pid})`;
-  const body = document.getElementById("theaterBody");
-  body.innerHTML = `<div class="stage" id="tStage"></div>
-    <div class="sync-bar" style="margin-top:12px">
-      <button class="primary" id="tPlay">▶ 同步播放</button>
-      <input type="range" id="tScrub" min="0" max="1000" value="0">
-      <span class="sync-time" id="tTime">00:00 / 00:00</span>
-    </div>`;
-  const st = body.querySelector("#tStage");
-  keys.forEach(k => {
-    const a = ARM_MAP[k], isOurs = k === "ours_v2";
-    const cls = noteClass(k, c.metrics);
-    const p = document.createElement("div");
-    p.className = "pane" + (isOurs ? " ours" : "");
-    p.innerHTML = `<div class="pane-bar"><div class="pane-name">${a.name} <span class="tag ${isOurs ? "green" : ""}">${a.venue}</span></div><div class="pane-note ${cls}">${c.arm_notes[k]}</div></div><video src="${c.videos[k]}" poster="${c.videos[k].replace('.mp4','.jpg')}" preload="auto" muted loop playsinline controls autoplay></video>`;
-    st.appendChild(p);
-  });
-  const vs = Array.from(st.querySelectorAll("video"));
-  const tp = body.querySelector("#tPlay"), ts = body.querySelector("#tScrub"), tt = body.querySelector("#tTime");
-  tp.textContent = "⏸ 暂停";
-  tp.onclick = () => {
-    if (vs.some(v => !v.paused)) { vs.forEach(v => v.pause()); tp.textContent = "▶ 同步播放"; }
-    else { vs.forEach(v => v.play().catch(()=>{})); tp.textContent = "⏸ 暂停"; }
-  };
-  ts.oninput = () => {
-    const d = Math.max(0, ...vs.map(v => isFinite(v.duration) ? v.duration : 0));
-    const t = (ts.value / 1000) * d;
-    vs.forEach(v => { if (isFinite(v.duration)) v.currentTime = Math.min(t, Math.max(0, v.duration - 0.05)); });
-  };
-  if (vs[0]) vs[0].ontimeupdate = () => {
-    const d = Math.max(0, ...vs.map(v => isFinite(v.duration) ? v.duration : 0));
-    if (d > 0) { ts.value = Math.min(1000, Math.round((vs[0].currentTime / d) * 1000)); tt.textContent = `${fmtTime(vs[0].currentTime)} / ${fmtTime(d)}`; }
-  };
-  dlg.showModal();
-}
-function closeTheater() {
-  const dlg = document.getElementById("theater");
-  dlg.querySelectorAll("video").forEach(v => v.pause());
-  dlg.close();
+function makeBadges(m) {
+  const parts = [];
+  if (!m.ok) {
+    parts.push(`<span class="st-badge fail">✘ 渲染崩溃</span>`);
+  } else {
+    parts.push(`<span class="st-badge ok">✔ 真实出片</span>`);
+    if (m.sp === 1) parts.push(`<span class="st-badge ok">✔ 空间无重叠</span>`);
+    else parts.push(`<span class="st-badge warn">⚠ 空间未通过</span>`);
+  }
+  if (m.blind) parts.push(`<span class="st-badge info">${m.blind}</span>`);
+  else if (m.note) parts.push(`<span class="st-badge info">${m.note}</span>`);
+  return parts.join("");
 }
 
-// Global controls
-document.getElementById("playAllFirstBtn").onclick = () => {
-  const first = document.querySelector(".case-card .play-btn");
-  if (first) first.click();
-};
-document.getElementById("pauseAllBtn").onclick = () => {
-  document.querySelectorAll("video").forEach(v => v.pause());
-  document.querySelectorAll(".play-btn").forEach(b => b.textContent = "▶ 同步播放");
-};
+function setVideo(vidEl, pid, mkey, mInfo, crashBox) {
+  vidEl.pause();
+  if (!mInfo.ok) {
+    vidEl.removeAttribute("src");
+    vidEl.removeAttribute("poster");
+    vidEl.load();
+    vidEl.style.display = "none";
+    if (crashBox) crashBox.style.display = "flex";
+    return;
+  }
+  if (crashBox) crashBox.style.display = "none";
+  vidEl.style.display = "block";
+  const base = `demo_media/${pid}/${mkey}`;
+  vidEl.poster = `${base}.jpg`;
+  vidEl.src = `${base}.mp4`;
+  vidEl.playbackRate = parseFloat($("speedSel").value);
+  vidEl.load();
+}
 
-// Benchmark tabs
-document.querySelectorAll(".bench-tabs button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".bench-tabs button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".bench-panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById(btn.dataset.bench).classList.add("active");
-  });
+function loadTheater() {
+  const c = CASES[curCaseIdx];
+  $("tTitle").textContent = `${c.title}（${c.id}）`;
+  $("tDesc").textContent = c.summary;
+  $("tPrompt").textContent = c.prompt;
+  $("tTakeaway").textContent = c.takeaway;
+
+  // Smart default: if leftMethod is crashed on this case AND user hasn't explicitly forced base_raw/routeA, keep their selected tab so crash-fix is clearly visible!
+  const lm = c.methods[leftMethod];
+  const rm = c.methods[rightMethod];
+
+  setVideo($("vidLeft"), c.id, leftMethod, lm, $("crashLeft"));
+  setVideo($("vidRight"), c.id, rightMethod, rm, null);
+
+  $("badgesLeft").innerHTML = makeBadges(lm);
+  $("badgesRight").innerHTML = makeBadges(rm);
+  $("durLeft").textContent = lm.ok ? `时长 ${lm.dur}s · 854×480` : "无输出";
+  $("durRight").textContent = rm.ok ? `时长 ${rm.dur}s · 854×480` : "无输出";
+
+  // Sync active tab styles
+  document.querySelectorAll("#leftTabs .mtab").forEach(b => b.classList.toggle("active", b.dataset.method === leftMethod));
+  document.querySelectorAll("#rightTabs .mtab").forEach(b => b.classList.toggle("active", b.dataset.method === rightMethod));
+  $("btnPlayPause").textContent = "▶ 同步播放";
+}
+
+// Event bindings
+document.querySelectorAll("#filterBar .filter-btn").forEach(btn => {
+  btn.onclick = () => {
+    curFilter = btn.dataset.filter;
+    document.querySelectorAll("#filterBar .filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+    const firstIdx = CASES.findIndex(c => curFilter === "all" || c.bucket === curFilter);
+    if (firstIdx >= 0) curCaseIdx = firstIdx;
+    renderCaseGrid();
+    loadTheater();
+  };
 });
 
-// Dark mode toggle
-const themeBtn = document.getElementById("themeBtn");
-themeBtn.onclick = () => {
-  const dark = document.documentElement.classList.toggle("dark");
-  themeBtn.textContent = dark ? "浅色模式" : "深色模式";
+document.querySelectorAll("#leftTabs .mtab").forEach(btn => {
+  btn.onclick = () => { leftMethod = btn.dataset.method; loadTheater(); };
+});
+document.querySelectorAll("#rightTabs .mtab").forEach(btn => {
+  btn.onclick = () => { rightMethod = btn.dataset.method; loadTheater(); };
+});
+$("btnSwitchTea").onclick = () => { leftMethod = "tea_r2"; loadTheater(); };
+
+$("btnPlayPause").onclick = () => {
+  const vl = $("vidLeft"), vr = $("vidRight");
+  const c = CASES[curCaseIdx];
+  const hasL = c.methods[leftMethod].ok;
+  const anyPlaying = (!vr.paused) || (hasL && !vl.paused);
+  if (anyPlaying) {
+    if (hasL) vl.pause();
+    vr.pause();
+    $("btnPlayPause").textContent = "▶ 同步播放";
+  } else {
+    if (hasL) vl.play().catch(() => {});
+    vr.play().catch(() => {});
+    $("btnPlayPause").textContent = "⏸ 暂停播放";
+  }
 };
 
-renderCases();
+$("btnRestart").onclick = () => {
+  const vl = $("vidLeft"), vr = $("vidRight");
+  const hasL = CASES[curCaseIdx].methods[leftMethod].ok;
+  if (hasL) { vl.currentTime = 0; vl.play().catch(() => {}); }
+  vr.currentTime = 0;
+  vr.play().catch(() => {});
+  $("btnPlayPause").textContent = "⏸ 暂停播放";
+};
+
+$("speedSel").onchange = () => {
+  const sp = parseFloat($("speedSel").value);
+  $("vidLeft").playbackRate = sp;
+  $("vidRight").playbackRate = sp;
+};
+
+// Table tabs
+document.querySelectorAll("#tblTabs .tbl-tab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#tblTabs .tbl-tab").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tbl-pane").forEach(p => p.classList.toggle("active", p.id === btn.dataset.pane));
+  };
+});
+
+// Theme toggle
+$("themeBtn").onclick = () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute("data-theme") === "dark";
+  html.setAttribute("data-theme", isDark ? "light" : "dark");
+  $("themeBtn").textContent = isDark ? "深色影院" : "明亮阅读";
+};
+
+// Initial render
+renderCaseGrid();
+loadTheater();
 </script>
 </body>
 </html>
