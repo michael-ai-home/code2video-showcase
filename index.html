@@ -568,12 +568,12 @@
               <tr>
                 <td>TEA 报错自调试 + 免费接入本文确定性布局引擎</td>
                 <td class="num">最多 3×</td>
-                <td class="num">渲染收尾中</td>
+                <td class="num best">87.75%</td>
                 <td class="num">75.00%</td>
-                <td class="num">渲染收尾中</td>
+                <td class="num">65.50%</td>
                 <td class="num">21.50%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
+                <td class="num">6.45</td>
+                <td class="num">0.1657</td>
               </tr>
               <tr>
                 <td>确定性布局修正（零训练基线）</td>
@@ -766,39 +766,57 @@
                 <td class="num best">0.4029</td>
                 <td class="num best">0.1951</td>
               </tr>
-              <tr class="row-subhead"><td colspan="7">内部 RL 奖励构造消融（SenseNova-27B，单轮同源 96 步，PRISM-Fresh400，N = 400）</td></tr>
+              <tr class="row-subhead"><td colspan="7">内部 RL 奖励构造与预算分配消融（SenseNova-27B，同 3,072 轨迹预算，PRISM-Fresh400，N = 400 · 已结题）</td></tr>
               <tr>
-                <td>GDPO 全局解耦多目标基线<span class="tag-v venue">ICML 2026</span></td>
-                <td class="num">—</td>
+                <td>单轮 · GDPO 全局解耦多目标基线<span class="tag-v venue">ICML 2026</span></td>
+                <td class="num">77.75%</td>
                 <td class="num">77.25%</td>
                 <td class="num">59.25%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
+                <td class="num">19.00%</td>
+                <td class="num">0.4008</td>
+                <td class="num">0.1060</td>
               </tr>
               <tr>
-                <td>单标量词典式 GRPO（消融基线）</td>
+                <td>单轮 · 单标量词典式 GRPO（K = 8）</td>
                 <td class="num">75.75%</td>
-                <td class="num best">83.50%</td>
-                <td class="num best">64.50%</td>
-                <td class="num">13.25%</td>
+                <td class="num">83.50%</td>
+                <td class="num">64.50%</td>
+                <td class="num best">13.25%</td>
                 <td class="num">0.4091</td>
                 <td class="num">0.1225</td>
               </tr>
-              <tr class="row-hl">
-                <td><strong>Cascade-GRPO · 早退 VLM 级联版（省 63.4% VLM 算力）</strong><span class="tag-v ours">单轮消融</span></td>
-                <td class="num best">79.75%</td>
+              <tr>
+                <td>单轮 · Cascade-GRPO 早退 VLM 版（省 63.4% VLM）</td>
+                <td class="num">79.75%</td>
                 <td class="num">80.00%</td>
                 <td class="num">64.00%</td>
-                <td class="num">—</td>
-                <td class="num best">0.4328</td>
-                <td class="num">—</td>
+                <td class="num">16.00%</td>
+                <td class="num">0.4328</td>
+                <td class="num">0.1199</td>
+              </tr>
+              <tr>
+                <td>单轮 · 零泄漏级联 · 零 VLM 版（第二关泄漏 0.00%）</td>
+                <td class="num">75.50%</td>
+                <td class="num">81.00%</td>
+                <td class="num">59.00%</td>
+                <td class="num">16.25%</td>
+                <td class="num">0.3999</td>
+                <td class="num">0.1384</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>主方法：两轮在线迭代 · 双信号 VLM 版（同 3,072 预算）</strong><span class="tag-v ours">+6.75 pp, p=0.023</span></td>
+                <td class="num best">85.75%</td>
+                <td class="num best">84.00%</td>
+                <td class="num best">70.75%</td>
+                <td class="num">13.75%</td>
+                <td class="num best">0.5176</td>
+                <td class="num best">0.1661</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="tbl-note">
-          注：MMMC-117 其余 5 臂（含 27B 与 14B 强化学习版）及 TEB-240 跨基准已全部生成完毕，正在 0 卡 CPU 排队评测；RL 奖励消融的零泄漏修正版（ZL-Cascade-GRPO）6 臂终表正在最后 PADVC 收尾。
+          注：MMMC-117 其余 5 臂（含 27B 与 14B 强化学习版）及 TEB-240 跨基准已全部生成完毕，正在 0 卡 CPU 排队评测；6 臂 RL 奖励与预算分配消融已全部结题，证实同 3,072 预算下两轮在线迭代显著优于单轮宽采样（+6.75 pp, p = 0.0227）。
         </p>
       </div>
     </div>
