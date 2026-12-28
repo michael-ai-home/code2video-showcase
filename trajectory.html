@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code-to-Video Auto-Research Agent 轨迹可视化 (83.8h · 4,158 步)</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #121929;
+      --surface-2: #192338;
+      --border: #25324d;
+      --border-soft: #1d2840;
+      --text: #edf2f7;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --accent-bg: rgba(59, 130, 246, 0.16);
+      --c1: #3b82f6;
+      --c2: #10b981;
+      --c3: #a855f7;
+      --c4: #64748b;
+      --c5: #06b6d4;
+      --c6: #ec4899;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #dbe3ef;
+      --border-soft: #e6ecf5;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --accent-bg: rgba(37, 99, 235, 0.10);
+      --c4: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-family: var(--font-mono); background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    h1 { margin: 8px 0 4px; font-size: clamp(20px, 3vw, 28px); letter-spacing: -0.02em; }
+    h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+    h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 9px; padding: 7px 13px; font-size: 13px; font-family: inherit; transition: all .15s;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .pill {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 7px; padding: 4px 10px; font-size: 12px; font-family: inherit;
+    }
+    .pill.active { background: var(--accent-bg); border-color: var(--primary); font-weight: 600; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+    }
+    .kpi-card { padding: 13px 14px; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; font-family: var(--font-mono); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    nav.tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .panel { display: none; }
+    .panel.show { display: block; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .scroll-x { width: 100%; overflow-x: auto; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); align-items: center; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
+    .detail-box {
+      padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-soft); font-size: 13px;
+    }
+    .phase-row {
+      padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-soft);
+      cursor: pointer; transition: border-color .15s;
+    }
+    .phase-row:hover { border-color: var(--primary); }
+    .bar-bg { width: 100%; height: 7px; border-radius: 999px; background: var(--border-soft); overflow: hidden; margin: 7px 0; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .tag {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 12px; font-family: var(--font-mono);
+      font-weight: 600; color: #fff;
+    }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--muted); }
+    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    select, input[type="text"] {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-family: inherit;
+    }
+    .ev-item {
+      display: flex; flex-wrap: wrap; gap: 10px; padding: 11px 13px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border-soft); align-items: flex-start;
+    }
+    .ev-meta { width: 195px; flex-shrink: 0; display: flex; align-items: center; gap: 7px; font-size: 12px; font-family: var(--font-mono); }
+    .ev-body { flex: 1; min-width: 240px; }
+    .dag-node { cursor: pointer; transition: opacity .15s; }
+    .dag-node:hover { opacity: .88; }
+    .bar-col { cursor: pointer; transition: opacity .12s; }
+    .bar-col:hover { opacity: .78; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+    tr.hl td { background: var(--accent-bg); font-weight: 600; }
+    .video-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .video-card video { width: 100%; display: block; background: #000; }
+    .video-info { padding: 11px 13px; font-size: 12.5px; }
+    .note-box {
+      padding: 11px 14px; border-radius: 10px; border-left: 3px solid var(--warning);
+      background: var(--surface-2); font-size: 12.5px; color: var(--muted);
+    }
+    footer {
+      margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="badge">Auto-Research Trajectory</span>
+          <span class="badge">2026-12-24 22:54 → 2026-12-28 10:44 CST (83.8h)</span>
+          <span class="badge" style="color:var(--success);border-color:var(--success);">● 已脱敏公开版</span>
+        </div>
+        <h1>Code-to-Video Auto-Research Agent 完整执行轨迹</h1>
+        <p class="sub">统计数据 100% 直接解析自真实主控与 6 个隔离评审 Subagent 的完整执行日志（含 2 次方向证伪、1 次批判严审纠偏与锁定盲测闭环）</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="./index.html" class="btn">早期视频对比页 ↗</a>
+        <button id="theme-btn" class="btn">切换明/暗主题</button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <div class="kpi-lbl">总日志步数</div>
+        <div class="kpi-val">4,158</div>
+        <div class="kpi-sub">1,365 规划轮</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-lbl">工具调用总计</div>
+        <div class="kpi-val">2,449</div>
+        <div class="kpi-sub">Shell 执行 829 次</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-lbl">活跃研究时长</div>
+        <div class="kpi-val">66 h</div>
+        <div class="kpi-sub">跨 83.8 小时窗口</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-lbl">多智能体协同</div>
+        <div class="kpi-val">6 + 8</div>
+        <div class="kpi-sub">6 隔离评审 + 8 WF</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-lbl">人类转向 / 压缩</div>
+        <div class="kpi-val">23 / 11</div>
+        <div class="kpi-sub">磁盘账本零丢失接续</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-lbl">Prompt Cache 命中</div>
+        <div class="kpi-val">95.4%</div>
+        <div class="kpi-sub">输出 2.61M tokens</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="btn active" data-tab="overview">1. 时间轴与活跃热力</button>
+      <button class="btn" data-tab="dag">2. 科研决策与分支演化图</button>
+      <button class="btn" data-tab="tools">3. 工具画像与子智能体树</button>
+      <button class="btn" data-tab="explorer">4. 交互式轨迹浏览器 (79 节点)</button>
+      <button class="btn" data-tab="results">5. 最终盲测结果与并排视频</button>
+    </nav>
+
+    <!-- TAB 1: Overview -->
+    <section id="tab-overview" class="panel show stack">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2>66 个活跃小时工具调用节奏（悬停或点击柱子查看明细）</h2>
+            <p class="sub">纵轴为该小时日志步数；顶部红点＝人类指令转向，黄点＝上下文压缩，绿菱形＝派生隔离 Subagent / Workflow</p>
+          </div>
+          <div class="legend">
+            <span><i class="swatch" style="background:var(--c1)"></i>Shell 命令</span>
+            <span><i class="swatch" style="background:var(--c2)"></i>文件读写</span>
+            <span><i class="swatch" style="background:var(--c3)"></i>定时/任务</span>
+            <span><i class="swatch" style="background:var(--c4)"></i>规划/其他</span>
+            <span><i class="dot" style="background:var(--error)"></i>人类介入</span>
+            <span><i class="dot" style="background:var(--warning)"></i>压缩</span>
+            <span><i class="swatch" style="background:var(--success);transform:rotate(45deg);width:8px;height:8px;"></i>多智能体</span>
+          </div>
+        </div>
+        <div class="scroll-x">
+          <svg id="hourly-svg" height="260"></svg>
+        </div>
+        <div id="hourly-detail" class="detail-box">
+          悬停或点击任意小时柱查看详情。全周期最高峰：<strong>12-27 17:00（244 步 / 72 条 Shell，Route A/B v2 多卡并发启动）</strong> 与 <strong>12-27 00:00（231 步，跨底座与迁移冲刺）</strong>。
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <h2>9 个研究阶段轨迹分布（P0 → P8，点击阶段跳转筛选轨迹明细）</h2>
+          <p class="sub">清晰记录从方法摸底、双方向证伪、自我批判抓出黑底白字 PPT 塌缩，到重构验证闭环的完整耗时与步数分布</p>
+        </div>
+        <div id="phase-list" class="stack" style="gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Decision DAG -->
+    <section id="tab-dag" class="panel stack">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2>科研探索、证伪分支与核心纠偏演化图（点击任意节点查看实测证据）</h2>
+            <p class="sub">展示 Auto-Research Agent 如何在证据驱动下主动证伪 2 条路线、推翻自身早期高分假设并收敛至奥卡姆极简方案</p>
+          </div>
+          <div class="legend">
+            <span><i class="swatch" style="background:var(--c1)"></i>常规推进</span>
+            <span><i class="swatch" style="background:var(--error)"></i>证伪止损</span>
+            <span><i class="swatch" style="background:var(--warning)"></i>重大纠偏 / 严审</span>
+            <span><i class="swatch" style="background:var(--success)"></i>锁定盲测收敛</span>
+          </div>
+        </div>
+        <div class="scroll-x">
+          <svg id="dag-svg" width="1120" height="440" viewBox="0 0 1120 440" style="min-width:920px;display:block;"></svg>
+        </div>
+        <div id="dag-inspector" class="detail-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Tools & Subagents -->
+    <section id="tab-tools" class="panel stack">
+      <div class="grid-2">
+        <div class="card stack">
+          <div class="row-between">
+            <h2>主控工具调用画像（共 2,449 次）</h2>
+            <span class="badge">12 类工具</span>
+          </div>
+          <div id="tool-bars" class="stack" style="gap:10px;"></div>
+        </div>
+        <div class="card stack">
+          <div>
+            <h2>8 次多智能体 Workflow 编排记录</h2>
+            <p class="sub">在前期调研、出卡、盲红队与预注册阶段通过 Python Workflow 批量并发驱动多子任务</p>
+          </div>
+          <div id="wf-list" class="stack" style="gap:8px;"></div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <h2>6 个完全隔离的独立评审 / 审计 Subagent（反自证偏置设计）</h2>
+          <p class="sub">主控不自评自身方法：所有关键顶档评估、官方口径审计与 7 维盲审均派生只读隔离 Subagent 独立完成，零身份泄漏</p>
+        </div>
+        <div id="subagent-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Explorer -->
+    <section id="tab-explorer" class="panel stack">
+      <div class="card">
+        <div class="controls">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="kind-filters">
+            <button class="pill active" data-kind="all">全部 (79)</button>
+            <button class="pill" data-kind="user">人类转向 (23)</button>
+            <button class="pill" data-kind="subagent">隔离 Subagent (6)</button>
+            <button class="pill" data-kind="workflow">Workflow (8)</button>
+            <button class="pill" data-kind="checkpoint">压缩 Checkpoint (11)</button>
+            <button class="pill" data-kind="focus">阶段里程碑 (31)</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="phase-select"><option value="all">全部阶段 (P0–P8)</option></select>
+            <input id="search-input" type="text" placeholder="搜索关键词 / Step#..." style="width:200px;" />
+          </div>
+        </div>
+        <div id="explorer-count" class="mono muted" style="font-size:12px;margin-bottom:10px;"></div>
+        <div id="explorer-list" class="stack" style="gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Final Results & Side-by-Side MP4s -->
+    <section id="tab-results" class="panel stack">
+      <div class="card stack">
+        <div>
+          <h2>锁定零调参盲测集 <span class="mono">prism_fresh400</span>（N=400，12 臂全量实测）</h2>
+          <p class="sub">所有超参与方案选择均在开发集 <span class="mono">val200</span> 冻结；下表为全新未见 400 题单次运行实测（官方 600s 审计 + 300s 真实 MP4 渲染）</p>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th>底座与方法臂</th>
+                <th>Exec</th>
+                <th>RealRen (MP4)</th>
+                <th>SpatialPass</th>
+                <th>Joint (Ren&amp;SP)</th>
+                <th>Overlap</th>
+                <th>RawMk</th>
+                <th>SubG</th>
+                <th>uTD</th>
+                <th>uPADVC</th>
+                <th>vs Route A (Joint p)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>SenseNova-27B</strong> · Base raw</td><td>0.9650</td><td>0.6025</td><td>0.4900</td><td>0.2325</td><td>0.2400</td><td>0.0275</td><td>5.43</td><td>0.1544</td><td>0.0364</td><td>—</td></tr>
+              <tr><td>SenseNova-27B · Route A (det_full)</td><td>0.9675</td><td>0.6050</td><td>0.7800</td><td>0.4550</td><td>0.1650</td><td>0.0275</td><td>5.27</td><td>0.3219</td><td>0.0916</td><td>基线 (+22.3pp vs Base)</td></tr>
+              <tr><td>SenseNova-27B · R1-B0 (纯符号)</td><td>0.9775</td><td>0.7325</td><td>0.8100</td><td>0.5775</td><td>0.1625</td><td>0.0200</td><td>4.38</td><td>0.3762</td><td>0.1120</td><td>+12.25 pp</td></tr>
+              <tr class="hl"><td>SenseNova-27B · R2-B1 (Zero-VLM 核心)</td><td>0.9850</td><td>0.8325</td><td>0.8150</td><td>0.6650</td><td>0.1625</td><td>0.0175</td><td>4.68</td><td>0.4766</td><td>0.1668</td><td>+21.00 pp (p=3.3e-11)</td></tr>
+              <tr class="hl"><td>SenseNova-27B · R2-B2 (Dual-VLM 扩展)</td><td>0.9900</td><td>0.8575</td><td>0.8400</td><td>0.7075</td><td>0.1375</td><td>0.0100</td><td>4.15*</td><td>0.5176</td><td>0.1661</td><td>+25.25 pp (p=2.9e-15)</td></tr>
+              <tr><td><strong>PRISM-SFT-14B</strong> · Base raw</td><td>0.9900</td><td>0.9000</td><td>0.5050</td><td>0.4325</td><td>0.1825</td><td>0.0300</td><td>2.98</td><td>0.3454</td><td>0.0820</td><td>—</td></tr>
+              <tr><td>PRISM-SFT-14B · Route A (det_full)</td><td>0.9900</td><td>0.9000</td><td>0.8575</td><td>0.7775</td><td>0.1275</td><td>0.0300</td><td>2.85</td><td>0.5512</td><td>0.1671</td><td>基线 (+34.5pp vs Base)</td></tr>
+              <tr><td>PRISM-SFT-14B · R1-B0 (纯符号)</td><td>0.9825</td><td>0.9125</td><td>0.8825</td><td>0.8125</td><td>0.0925</td><td>0.0325</td><td>3.19</td><td>0.5838</td><td>0.1760</td><td>+3.50 pp</td></tr>
+              <tr class="hl"><td>PRISM-SFT-14B · R2-B1 (Zero-VLM 核心)</td><td>0.9975</td><td>0.9450</td><td>0.8975</td><td>0.8475</td><td>0.0900</td><td>0.0400</td><td>2.45</td><td>0.6102</td><td>0.2049</td><td>+7.00 pp (p=7.8e-3)</td></tr>
+              <tr class="hl"><td>PRISM-SFT-14B · R2-B2 (Dual-VLM 扩展)</td><td>0.9975</td><td>0.9500</td><td>0.9000</td><td>0.8525</td><td>0.0950</td><td>0.0450*</td><td>3.11</td><td>0.5857</td><td>0.2057</td><td>+7.50 pp (p=1.6e-3)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <strong>奥卡姆剃刀与诚实边界：</strong>① 零 VLM 的 <code>R2-B1</code> 贡献了 85–95% 量化主增益，<code>R2-B2 vs R2-B1</code> 在 N=400 上未达 p&lt;0.05（27B p=0.168 / 14B p=0.904）；② 隔离 24 题 AI 7 维盲审（零训练 VLM；真实人工评测：未测）中，<code>27B R2-B2</code> 无条件总均分 2.85/5.0 第 1、错图率 12.5%→0.0%、双渲染子集（n=15）可读性 +0.67 / 教学 +0.40，但存在轻度图元保守化（GraphRel -0.33, SubG -21.3%）；<code>14B</code> 双渲染子集（n=20）与 Route A 基本持平（-0.036），且 RawMk 小幅回升（3.0%→4.5%）。
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <h2>8 段 <span class="mono">prism_fresh400</span> 真实并排对比视频（左：Route A det_full｜右：Route B R2-B2 det_full）</h2>
+          <p class="sub">诚实覆盖修崩溃胜出、双渲染视觉大胜、平局以及 2 例 Route A 更优的反例，可直接在线播放核验</p>
+        </div>
+        <div id="video-grid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Code-to-Video Auto-Research Trajectory · Sanitized Public Snapshot</span>
+      <span>Built from real agent logs (4,158 steps · 2,449 tool calls · 6 isolated subagents)</span>
+    </footer>
+  </div>
+
+  <script>
+    // Theme toggle
+    const rootEl = document.documentElement;
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      rootEl.dataset.theme = rootEl.dataset.theme === "dark" ? "light" : "dark";
+    });
+
+    // Sanitized Real Data
+    const PHASES = [
+      { id: "P0", name: "研究流程适配与算力规范", lo: 0, hi: 155, steps: 156, tools: 102, cmd: 26, read: 27, write: 24, sched: 2, user: 7, ckpt: 0, sub: 0, wf: 4, t0: "12-24 22:54", t1: "12-25 11:53", note: "完成 research-direction 流程适配与 4 次 Workflow 冒烟测试，绑定算力规范并将候选呈报门槛放宽至预测中稿率 >= 0.15。" },
+      { id: "P1", name: "文献摸底与三族余量 (Stage 0–1.5)", lo: 156, hi: 549, steps: 394, tools: 253, cmd: 73, read: 75, write: 45, sched: 13, user: 1, ckpt: 1, sub: 0, wf: 2, t0: "12-25 12:05", t1: "12-25 17:08", note: "调研 9 篇顶会种子论文与 285+ 相关文献，锁定 PRISM 确定性空间战场；在 3 个开源模型族完成 Pass@1→Pass@4 先知余量与尺子正负对照验证。" },
+      { id: "P2", name: "出卡盲评与 9 卡探针 (Stage 2–4)", lo: 550, hi: 812, steps: 263, tools: 164, cmd: 38, read: 43, write: 30, sched: 9, user: 2, ckpt: 1, sub: 1, wf: 2, t0: "12-25 17:08", t1: "12-25 21:49", note: "生成 10 张候选想法卡，经隔离顶档盲评（AUROC 0.92/1.00）与 9 卡探针筛出两条主线；纳入奥卡姆剃刀原则，完成盲红队与预注册。" },
+      { id: "P3", name: "Stage 5 自主推进与证伪方向 #2", lo: 813, hi: 1592, steps: 780, tools: 468, cmd: 148, read: 65, write: 83, sched: 47, user: 1, ckpt: 2, sub: 0, wf: 0, t0: "12-25 23:25", t1: "12-26 16:35", note: "0-GPU 证明正位似缩放保持 99.79% 重叠拓扑；跨 3 模型族 N=600 决定性证伪方向 #2（stateful-seg-decode 落后无状态版 -0.83pp 且多耗 29% token）。" },
+      { id: "P4", name: "GPU 利用率架构整改与证伪方向 #3", lo: 1593, hi: 2100, steps: 508, tools: 314, cmd: 101, read: 60, write: 56, sched: 43, user: 6, ckpt: 1, sub: 0, wf: 0, t0: "12-26 17:21", t1: "12-26 23:43", note: "响应低利用率告警紧急止损，将 GPU 训练/推理与纯 CPU Manim 渲染审计彻底拆离、改为 FSDP2（稳态 >=85%）；64 层线性探针 0/64 证伪方向 #3（CodingDINO 嫁接）。" },
+      { id: "P5", name: "Stage 5a/5b 冲刺与节点 2 独立审定", lo: 2101, hi: 2880, steps: 780, tools: 465, cmd: 139, read: 64, write: 34, sched: 160, user: 0, ckpt: 2, sub: 1, wf: 0, t0: "12-26 23:43", t1: "12-27 11:36", note: "跑齐 14B 11 臂、30B 6 臂、外部开源模型（SenseNova-27B/PrismaCoder-9B）与 TEB/MMMC 迁移；隔离节点 2 裁判裁定有条件推进并揪出 4 项硬伤。" },
+      { id: "P6", name: "客观批判严审（抓出 PPT 塌缩）", lo: 2881, hi: 2987, steps: 107, tools: 76, cmd: 18, read: 30, write: 2, sched: 0, user: 1, ckpt: 1, sub: 2, wf: 0, t0: "12-27 00:28", t1: "12-27 11:58", note: "最关键科研转折点！派生 2 名完全隔离的审计员实证早期 v2 虽刷出 98.75% 空间分但 100% 退化为黑底白字 PPT、图元跌 10 倍、裸标作弊且反复窥探测试集。" },
+      { id: "P7", name: "Route A/B v2 重设计与双轮训练", lo: 2988, hi: 3750, steps: 763, tools: 392, cmd: 194, read: 33, write: 26, sched: 51, user: 2, ckpt: 2, sub: 0, wf: 0, t0: "12-27 16:52", t1: "12-27 22:24", note: "切换至强视觉底座 SenseNova-27B & PRISM-SFT-14B；构建 Route A det_full + Route B (R1→R2 硬渲染门控+部署残差对齐)；排查并修复 14B adapter 路径静默跳过 Bug。" },
+      { id: "P8", name: "fresh400 锁定盲测与双盲视觉审验", lo: 3751, hi: 4158, steps: 410, tools: 215, cmd: 92, read: 15, write: 10, sched: 33, user: 3, ckpt: 1, sub: 2, wf: 0, t0: "12-27 22:24", t1: "12-28 10:44", note: "在全新锁定集 prism_fresh400 (N=400) 完成 12/12 臂配对显著性检验；2 名隔离盲审员评完 24 题 × 4 臂；合成 8 段并排 MP4；停机释放全部算力并收敛至奥卡姆极简主方案。" }
+    ];
+
+    const HOURLY = [
+      ["12-24 22:00",49,8,20,2,3,0,0],["12-24 23:00",74,10,23,0,1,0,4],["12-25 10:00",10,2,3,0,1,0,0],["12-25 11:00",23,6,5,0,2,0,0],
+      ["12-25 12:00",156,26,49,7,1,0,1],["12-25 13:00",99,19,34,3,0,1,0],["12-25 14:00",27,6,2,2,0,0,0],["12-25 15:00",61,11,24,1,0,0,0],
+      ["12-25 16:00",38,10,7,0,0,0,1],["12-25 17:00",70,6,21,3,0,0,1],["12-25 18:00",38,4,9,2,1,0,0],["12-25 19:00",65,13,17,3,0,1,0],
+      ["12-25 20:00",101,16,30,1,0,0,2],["12-25 21:00",2,0,0,0,1,0,0],["12-25 23:00",77,8,31,2,1,0,0],["12-26 00:00",25,5,2,1,0,0,0],
+      ["12-26 01:00",8,1,1,1,0,0,0],["12-26 02:00",93,13,40,1,0,1,0],["12-26 03:00",63,13,15,2,0,0,0],["12-26 04:00",80,19,9,4,0,0,0],
+      ["12-26 05:00",26,5,0,2,0,0,0],["12-26 06:00",33,5,3,2,0,0,0],["12-26 07:00",15,2,2,1,0,0,0],["12-26 08:00",16,3,0,1,0,0,0],
+      ["12-26 09:00",30,6,3,3,0,0,0],["12-26 10:00",61,13,11,5,0,0,0],["12-26 11:00",44,9,2,3,0,0,0],["12-26 12:00",21,3,0,2,0,0,0],
+      ["12-26 13:00",8,2,0,0,0,0,0],["12-26 14:00",144,33,29,13,0,1,0],["12-26 15:00",27,6,0,3,0,0,0],["12-26 16:00",9,2,0,1,0,0,0],
+      ["12-26 17:00",48,6,11,2,4,0,0],["12-26 18:00",133,27,31,11,2,1,0],["12-26 19:00",184,36,56,18,0,0,0],["12-26 20:00",63,14,5,6,0,0,0],
+      ["12-26 21:00",10,3,0,1,0,0,0],["12-26 22:00",19,5,1,1,0,0,0],["12-26 23:00",61,11,12,6,0,0,0],["12-27 00:00",231,50,25,40,1,1,0],
+      ["12-27 01:00",72,12,1,23,0,0,0],["12-27 02:00",40,7,1,9,0,0,0],["12-27 03:00",22,4,0,8,0,0,0],["12-27 04:00",42,7,1,11,0,0,0],
+      ["12-27 05:00",11,1,0,5,0,0,0],["12-27 06:00",90,15,14,18,0,0,0],["12-27 07:00",95,14,30,24,0,1,0],["12-27 08:00",69,14,11,8,0,0,0],
+      ["12-27 10:00",36,8,3,5,0,0,0],["12-27 11:00",169,24,44,7,0,1,3],["12-27 16:00",45,9,12,0,1,0,0],["12-27 17:00",244,72,27,13,1,1,0],
+      ["12-27 18:00",142,35,1,12,0,0,0],["12-27 19:00",110,23,1,11,0,0,0],["12-27 20:00",104,24,7,8,0,1,0],["12-27 21:00",99,29,11,5,0,0,0],
+      ["12-27 22:00",72,17,3,6,0,0,0],["12-27 23:00",55,11,2,5,0,0,0],["12-28 00:00",44,8,1,5,0,0,0],["12-28 01:00",42,9,0,5,0,0,0],
+      ["12-28 02:00",21,6,0,2,0,0,0],["12-28 03:00",14,2,0,2,0,0,0],["12-28 04:00",123,33,12,7,0,1,2],["12-28 05:00",21,3,0,3,0,0,0],
+      ["12-28 06:00",19,2,3,0,0,0,0],["12-28 10:00",18,3,4,0,3,0,0]
+    ];
+
+    const TOOLS = [
+      ["run_command", 829, "提交/监控 GPU 训练推理作业、CPU 审计与统计脚本"],
+      ["update_focus", 473, "向用户同步阶段执行焦点"],
+      ["read_file", 412, "读取论文、官方评测源码、实验账本与盲审图像"],
+      ["manage_task", 191, "管理异步后台长任务与超时回收"],
+      ["schedule", 167, "无轮询定时唤醒（零空等省模型 Token）"],
+      ["write_file", 164, "编写训练/验证/合成脚本与客观实验报告"],
+      ["edit_file", 146, "修复脚本 Bug、维护 ORCHESTRATION 状态账本"],
+      ["update_steps", 48, "更新阶段执行检查清单"],
+      ["run_workflow", 8, "编排多智能体文献调研、发卡与盲红队流程"],
+      ["invoke_subagent", 6, "派生完全隔离的独立评审/审计 Subagent"],
+      ["search_web", 4, "核验 2026 顶会论文与开源权重状态"],
+      ["manage_subagents", 1, "检查在跑盲审子智能体状态"]
+    ];
+
+    const WORKFLOWS = [
+      { step: 60, ts: "12-24 23:00", desc: "检验 Python Workflow 编排原语与运行环境" },
+      { step: 104, ts: "12-24 23:08", desc: "冒烟测试 discover_verify_workflow.py" },
+      { step: 104, ts: "12-24 23:08", desc: "冒烟测试 review_package_workflow.py" },
+      { step: 104, ts: "12-24 23:08", desc: "冒烟测试 eval_backtest_workflow.py" },
+      { step: 157, ts: "12-25 12:05", desc: "Stage 1：构建 Code-to-Video 领域地图、差异表与线索库（285+ 文献）" },
+      { step: 533, ts: "12-25 16:49", desc: "Stage 2：通过余量门控并生成 10 张候选研究想法卡" },
+      { step: 768, ts: "12-25 20:13", desc: "Stage 3：竞品首查、独立盲红队与正方门控" },
+      { step: 787, ts: "12-25 20:34", desc: "Stage 3–4 续跑：完成盲红队裁决与实验预注册锁定" }
+    ];
+
+    const SUBAGENTS = [
+      { idx: "Subagent #1", role: "Independent Blind Tier Reviewer", step: 550, phase: "P2", t0: "12-25 17:09", t1: "12-25 17:13", steps: 6, tools: 2, outcome: "对 10 张候选卡+13 篇已知基准卡执行双盲顶档评审，校准 AUROC(top vs ord)=0.920 / AUROC(acc vs rej)=1.000。" },
+      { idx: "Subagent #2", role: "Node 2 Independent Verdict Judge", step: 2863, phase: "P5", t0: "12-27 11:29", t1: "12-27 11:35", steps: 36, tools: 22, outcome: "独立审核 Stage 5 全量账本，裁定有条件推进并揪出 4 项硬伤（PADVC 掉分、裸标作弊、30B 缺渲染门、迁移超时污染）。" },
+      { idx: "Subagent #3", role: "PRISM Official Metrics Auditor", step: 2906, phase: "P6", t0: "12-27 11:40", t1: "12-27 11:45", steps: 87, tools: 71, outcome: "逐行比对 PRISM 原论文与官方源码，暴露中英参考分布混拟合、90s 超时、幸存者分母、OCR 与训练同源及 eval800 多次窥探。" },
+      { idx: "Subagent #4", role: "Independent 7-Axis Blind Visual Auditor (V3)", step: 2947, phase: "P6", t0: "12-27 11:45", t1: "12-27 11:55", steps: 66, tools: 51, outcome: "完全隔离审核 27 组动画，实证早期 v2 Lex-Point-Topo 100% 退化为纯黑底白字 PPT（教学分 1.80 垫底），直接促成 Route A/B v2 重构。" },
+      { idx: "Subagent #5", role: "Blind Visual Auditor Batch 1–12 (fresh400)", step: 3998, phase: "P8", t0: "12-28 04:34", t1: "12-28 04:39", steps: 27, tools: 19, outcome: "完全盲审锁定集 fresh400 第 1–12 题 × 4 臂（高分屏 7 维评分 + 5 项缺陷标定，零使用训练用 VLM Qwen3.8-27B）。" },
+      { idx: "Subagent #6", role: "Blind Visual Auditor Batch 13–24 (fresh400)", step: 3998, phase: "P8", t0: "12-28 04:34", t1: "12-28 04:39", steps: 20, tools: 14, outcome: "并行完成锁定集 fresh400 第 13–24 题 × 4 臂盲审；合表揭盲证实 27B R2-B2 无条件第 1（2.85/5.0，错图 0.0%），并诚实记录 27B 轻度保守化。" }
+    ];
+
+    const DAG_NODES = [
+      { id: "n0", x: 30, y: 180, w: 145, h: 68, status: "normal", title: "Stage 0–1.5", sub: "调研与三族余量", step: "Step 0–549", detail: "适配 research-direction 流程，调研 9 篇顶会与 285+ 文献，选定 PRISM 确定性空间战场；在 JanusCoder-14B / GLM-4-32B / Qwen3-30B 测出巨大 Pass@1→Pass@4 余量（0.41→0.96）。" },
+      { id: "n1", x: 215, y: 180, w: 145, h: 68, status: "normal", title: "Stage 2–4", sub: "10 卡盲评 + 9 卡探针", step: "Step 550–812", detail: "独立顶档盲评（AUROC 0.92/1.00）+ 9 卡真卡探针筛出两条主线与一条探索支线；引入奥卡姆剃刀原则，完成盲红队与实验预注册。" },
+      { id: "n2", x: 405, y: 40, w: 165, h: 66, status: "dead", title: "方向 #2 证伪", sub: "stateful-seg-decode", step: "Step 1000–1450", detail: "跨 3 模型族 N=600 决定性证伪：带状态注释的分段解码均值 0.7683，严格败于去状态基线 DTV_NO_STATE (0.7767, -0.83pp) 且多耗 29% tokens，按预注册立刻止损。" },
+      { id: "n3", x: 405, y: 325, w: 165, h: 66, status: "dead", title: "方向 #3 证伪", sub: "CodingDINO 权重嫁接", step: "Step 1646–1806", detail: "2 小时探针对 CodingDINO-27B vs Qwen3.8-27B 跑 64 层 5 折线性碰撞探针（n=500），0/64 层达标（best Δ=+0.0094 << +0.05），立刻止损跳过后续训练。" },
+      { id: "n4", x: 405, y: 180, w: 165, h: 68, status: "normal", title: "Stage 5 (v1–v2)", sub: "Lex-Point-Topo 98.75%", step: "Step 813–2880", detail: "0-GPU 证明正位似保持 99.79% 拓扑；14B 达 +Clamp 98.75%、30B 达 81.25%；期间完成低 GPU 利用率架构整改（GPU/CPU 彻底拆离 + FSDP2 → 稳态 >=85%）。" },
+      { id: "n5", x: 615, y: 180, w: 165, h: 72, status: "pivot", title: "独立批判严审", sub: "抓出 100% PPT 塌缩!", step: "Step 2881–2987", detail: "最核心纠偏拐点：2 名隔离审计员实证早期 v2 图元跌 10 倍至 0.07、盲审 100% 退化为黑底白字 PPT、41.7% 裸标泄漏且反复窥探 eval800。果断放弃虚高空间分，彻底重构 Route A/B v2。" },
+      { id: "n6", x: 825, y: 80, w: 145, h: 66, status: "normal", title: "Route A (v2)", sub: "零训练 det_full 天花板", step: "Step 2988–3500", detail: "在 SenseNova-27B & PRISM-SFT-14B 双视觉底座建立零训练确定性基线：+29–35pp 空间通过、100% 消越界、零损图元，同时界定其两大硬天花板（零修崩溃 + 难解结构重叠）。" },
+      { id: "n7", x: 825, y: 270, w: 145, h: 72, status: "pivot", title: "Route B (R1→R2)", sub: "硬渲染门 + 修 14B Bug", step: "Step 2988–3835", detail: "R1 发现干跑静默崩溃漏洞与零 VLM 乱画；R2 引入硬 0.0 真实 MP4 渲染门 + 部署态 det_full 残差对齐；中途自查揪出并彻底修复 14B adapter 路径静默跳过 Bug，强校验重跑全量 R2。" },
+      { id: "n8", x: 995, y: 170, w: 115, h: 90, status: "win", title: "fresh400 闭环", sub: "奥卡姆收敛!", step: "Step 3836–4158", detail: "全新锁定集 N=400 (12 臂) + 24 题双盲证实：27B 端到端 Joint 23.25%→45.50% (Route A)→66.50% (R2-B1 Zero-VLM, p=3.3e-11)→70.75% (R2-B2, p=2.9e-15)，盲审错图 0.0% / 教学分第 1；且零 VLM R2-B1 拿下 85-95% 量化主增益。" }
+    ];
+
+    const DAG_EDGES = [
+      ["n0","n1",""],["n1","n2","并发"],["n1","n3","探索"],["n1","n4","主线"],
+      ["n4","n5","严审"],["n5","n6","基线"],["n5","n7","重构"],["n6","n8",""],["n7","n8",""]
+    ];
+
+    const EVENTS = [
+      [0,"12-24 22:54","P0","user","人类指令","读取 research-direction 研究流程技能并说明用途"],
+      [3,"12-24 22:55","P0","user","人类指令","继续"],
+      [4,"12-24 22:55","P0","focus","阅读研究流程文档与脚本规范","Step #4"],
+      [20,"12-24 22:58","P0","user","人类指令","直接适配到当前 Agent 环境"],
+      [60,"12-24 23:00","P0","workflow","多智能体 Workflow","验证 Python Workflow 编排原语与模块加载"],
+      [104,"12-24 23:08","P0","workflow","多智能体 Workflow","冒烟测试 discover_verify_workflow.py"],
+      [104,"12-24 23:08","P0","workflow","多智能体 Workflow","冒烟测试 review_package_workflow.py"],
+      [104,"12-24 23:08","P0","workflow","多智能体 Workflow","冒烟测试 eval_backtest_workflow.py"],
+      [118,"12-24 23:13","P0","user","人类指令","绑定服务器与 GPU 使用规范"],
+      [123,"12-25 10:19","P0","user","人类指令","排查为什么单步执行时间较长"],
+      [133,"12-25 11:05","P0","user","人类指令","排查读取大文件触发超时的原因并优化"],
+      [141,"12-25 11:51","P0","user","人类指令","放宽候选点子呈报门槛：预测中稿率 0.15 左右即可呈报供判断"],
+      [144,"12-25 11:52","P0","focus","调整技能文档中的中稿概率呈报门槛至 ~0.15","Step #144"],
+      [156,"12-25 12:05","P1","user","人类指令","指定探索领域：Code-to-Video（给出 ICML/CVPR/EMNLP/ACL/CHI/NeurIPS 等 9 篇顶会种子论文）"],
+      [157,"12-25 12:05","P1","workflow","多智能体 Workflow","Stage 1：构建 Code-to-Video 领域地图、差异表与线索库"],
+      [279,"12-25 12:45","P1","focus","启动三模型族 Stage 1.5 余量测量 GPU 作业","Step #279"],
+      [350,"12-25 13:40","P1","checkpoint","上下文自动压缩 Checkpoint","Step #350 触发压缩，进度由磁盘状态文件无缝接续"],
+      [426,"12-25 14:02","P1","focus","监控 3 组 2×A800 Stage 1.5 余量测试（Pass@1 完成，运行 Pass@4 先知）","Step #426"],
+      [533,"12-25 16:49","P1","workflow","多智能体 Workflow","Stage 2：通过余量门控并生成 10 张候选研究想法卡（PRISM 战场）"],
+      [550,"12-25 17:08","P2","subagent","派生隔离 Subagent #1: Independent Blind Tier Reviewer","对 23 张混合想法卡执行顶档盲评校准（AUROC 0.920 / 1.000）"],
+      [585,"12-25 17:18","P2","focus","并行运行 3 组 2×A800 Stage 2 真卡探针作业","Step #585"],
+      [607,"12-25 18:05","P2","user","人类指令","提醒：全过程严格遵守奥卡姆剃刀原则"],
+      [675,"12-25 19:57","P2","checkpoint","上下文自动压缩 Checkpoint","Step #675 触发压缩，进度由磁盘状态文件无缝接续"],
+      [713,"12-25 20:05","P2","focus","回收 Stage 2 全部 9 卡探针结果并核对算力预算","Step #713"],
+      [768,"12-25 20:13","P2","workflow","多智能体 Workflow","Stage 3：竞品首查、盲红队攻击、正方门控与预注册"],
+      [787,"12-25 20:34","P2","workflow","多智能体 Workflow","Stage 3–4 续跑：完成盲红队与预注册定稿"],
+      [811,"12-25 21:49","P2","user","人类指令","询问当前探索得出的方向与结论"],
+      [813,"12-25 23:25","P3","user","人类指令","选 A 自主推进；同时纳入「要点级可读召回」与「Solver-Residual 数学等价性验证」两个问题"],
+      [845,"12-25 23:29","P3","focus","编写 Phase 0 尺子正负对照与 Wave 0 七臂科学探针脚本","Step #845"],
+      [953,"12-26 02:55","P3","checkpoint","上下文自动压缩 Checkpoint","Step #953 触发压缩，进度由磁盘状态文件无缝接续"],
+      [986,"12-26 02:57","P3","focus","部署 Wave 1 脚本并完成 0-GPU 位似等价性证伪（99.79% 拓扑不变）","Step #986"],
+      [1112,"12-26 04:14","P3","focus","构建 Stage 5a 核心 N=800 对比训练作业并启用无轮询定时检查","Step #1112"],
+      [1234,"12-26 08:11","P3","focus","监控 Stage 5a 五臂 A800 作业与方向 #2 跨三族证伪进度","Step #1234"],
+      [1371,"12-26 11:58","P3","focus","核对多路 A800 训练进度与预算安全线","Step #1371"],
+      [1418,"12-26 14:03","P3","checkpoint","上下文自动压缩 Checkpoint","Step #1418 触发压缩，进度由磁盘状态文件无缝接续"],
+      [1510,"12-26 14:23","P3","focus","证伪止损方向 #2，将空余算力切入 Stage 5b 跨底座 30B 实验","Step #1510"],
+      [1593,"12-26 17:21","P4","user","人类指令","紧急整改：触发低 GPU 利用率告警，立即止损并彻底拆离 GPU 训练/推理与纯 CPU 渲染审计，稳态 >=80%"],
+      [1627,"12-26 17:52","P4","user","人类指令","询问当前阶段结论"],
+      [1635,"12-26 17:53","P4","user","人类指令","要求聚焦说明中稿率 >15% 的可投稿方向"],
+      [1639,"12-26 17:58","P4","user","人类指令","要求用大白话讲清方案 A 的核心含义"],
+      [1641,"12-26 18:04","P4","user","人类指令","询问该细分方向是否已有顶会录用先例"],
+      [1646,"12-26 18:10","P4","user","人类指令","A 与 B（方向三 CodingDINO 权重嫁接探针）同时推进，确保 GPU 利用率 >=80%"],
+      [1647,"12-26 18:10","P4","focus","部署 GPU/CPU 彻底解耦脚本与方向 #3 64 层线性探针","Step #1647"],
+      [1762,"12-26 18:58","P4","checkpoint","上下文自动压缩 Checkpoint","Step #1762 触发压缩，进度由磁盘状态文件无缝接续"],
+      [1806,"12-26 19:01","P4","focus","锁定 24 题视觉盲审并归档方向 #3 证伪结论（0/64 层通过）","Step #1806"],
+      [1937,"12-26 19:45","P4","focus","修复 Clipped-GRPO 并推进 Qwen3-30B FSDP2 训练","Step #1937"],
+      [2066,"12-26 23:35","P4","focus","跨集群同步共享权重并接入外部 2026 开源模型对比","Step #2066"],
+      [2136,"12-27 00:04","P5","checkpoint","上下文自动压缩 Checkpoint","Step #2136 触发压缩，进度由磁盘状态文件无缝接续"],
+      [2221,"12-27 00:19","P5","focus","核实 H100 FSDP2 高利用率与多路推理进度","Step #2221"],
+      [2348,"12-27 01:05","P5","focus","重构纯 CPU 3 路并行审计流水线（零占 GPU）","Step #2348"],
+      [2484,"12-27 04:01","P5","focus","在 0-GPU 多核节点跑完 4 路并发渲染与迁移审计","Step #2484"],
+      [2634,"12-27 07:55","P5","focus","校验跨集群资产回传完成并计划释放临时 CPU 节点","Step #2634"],
+      [2641,"12-27 07:55","P5","checkpoint","上下文自动压缩 Checkpoint","Step #2641 触发压缩，进度由磁盘状态文件无缝接续"],
+      [2785,"12-27 10:00","P5","focus","补齐 MMMC-117 迁移评测并停机释放临时 CPU 节点","Step #2785"],
+      [2863,"12-27 11:28","P5","subagent","派生隔离 Subagent #2: Node 2 Independent Verdict Judge","独立裁决 Stage 5 全量账本并揪出 4 项硬伤"],
+      [2881,"12-27 00:28","P6","user","人类指令","关键科研纠偏：看网页视频怀疑仍像黑底白字 PPT，要求彻底去 overclaim，从 5 个审稿人维度独立深查"],
+      [2882,"12-27 11:37","P6","checkpoint","上下文自动压缩 Checkpoint","Step #2882 触发压缩，进度由磁盘状态文件无缝接续"],
+      [2906,"12-27 11:39","P6","subagent","派生隔离 Subagent #3: PRISM Official Metrics Auditor","逐行比对 PRISM 官方源码与论文，查出代理指标偏差与测试集窥探"],
+      [2910,"12-27 11:40","P6","focus","提取全量 Reward-Hacking 特征、数据切分与视频清单","Step #2910"],
+      [2947,"12-27 11:44","P6","subagent","派生隔离 Subagent #4: Independent 7-Axis Blind Visual Auditor","隔离盲审 27 组动画，实证早期 v2 100% 退化为纯文字 PPT"],
+      [2988,"12-27 16:52","P7","user","人类指令","授权同时探索 Route A 与重设计 Route B，避免黑底白字 PPT 塌缩，优先用快卡并保持 GPU >=80%"],
+      [3034,"12-27 17:00","P7","focus","构建不相交训练池、校准离线 VLM 并在 12 GPU 启动 Wave 1","Step #3034"],
+      [3048,"12-27 17:02","P7","checkpoint","上下文自动压缩 Checkpoint","Step #3048 触发压缩，进度由磁盘状态文件无缝接续"],
+      [3159,"12-27 17:19","P7","focus","监控多卡高利用率指标与 Route A val200 零训练上限审计","Step #3159"],
+      [3204,"12-27 17:33","P7","user","人类指令","继续推进"],
+      [3291,"12-27 18:01","P7","focus","恢复纯 CPU 审计节点 LaTeX 环境并续跑 val200 全量评测","Step #3291"],
+      [3424,"12-27 19:05","P7","focus","监控 SenseNova-27B 四臂 Route B 训练与 14B 渲染验证","Step #3424"],
+      [3551,"12-27 20:10","P7","focus","排查 CPU 节点资源配置并安全加速 Route B val200 评测","Step #3551"],
+      [3577,"12-27 20:24","P7","checkpoint","上下文自动压缩 Checkpoint","Step #3577 触发压缩，进度由磁盘状态文件无缝接续"],
+      [3706,"12-27 21:46","P7","focus","收齐 Round 1 全量 val200 并启动 Round 2（硬渲染门+残差对齐）","Step #3706"],
+      [3835,"12-27 23:34","P8","focus","自查捕获 14B adapter 路径静默跳过 Bug，强校验重跑 14B Round 2 全量","Step #3835"],
+      [3967,"12-28 03:07","P8","focus","在锁定零调参 prism_fresh400 (N=400) 回收主臂并准备 24 题盲审拼图","Step #3967"],
+      [3998,"12-28 04:34","P8","subagent","派生隔离 Subagent #5: Blind Visual Auditor Batch 1–12","完全盲审 fresh400 第 1–12 题 × 4 臂（零使用训练用 VLM）"],
+      [3998,"12-28 04:34","P8","subagent","派生隔离 Subagent #6: Blind Visual Auditor Batch 13–24","完全盲审 fresh400 第 13–24 题 × 4 臂（零使用训练用 VLM）"],
+      [4003,"12-28 04:34","P8","checkpoint","上下文自动压缩 Checkpoint","Step #4003 触发压缩，进度由磁盘状态文件无缝接续"],
+      [4092,"12-28 04:45","P8","focus","聚焦 4 条并行 det_full 消融线跑齐 R2-B1 Zero-VLM 与 R1-B0","Step #4092"],
+      [4143,"12-28 10:36","P8","user","人类指令","总结背景、动机、方法、实验对比表与结论"],
+      [4150,"12-28 10:43","P8","user","人类指令","查看完整实验与 Agent 轨迹"],
+      [4154,"12-28 10:44","P8","user","人类指令","将 Agent 轨迹可视化并发布可对外分享的网页链接"]
+    ];
+
+    const DEMOS = [
+      { file: "02_sn27b_win_PRISM-ZH-001757.mp4", tag: "27B · 双渲染大胜", color: "var(--success)", title: "PRISM-ZH-001757 · 六度空间 BFS（4.71 vs 3.43）", desc: "左：Route A 拥挤三行图；右：Route B 生成清晰 6 层同心径向 BFS 扩散动画，盲审全场最高分。" },
+      { file: "01_sn27b_crashfix_PRISM-ZH-003334.mp4", tag: "27B · 修崩溃胜出", color: "var(--success)", title: "PRISM-ZH-003334 · 博弈形式化（3.86 vs 崩溃）", desc: "左：Route A 运行时崩溃无 MP4；右：Route B 完整渲染统一对比流程，获盲审独胜。" },
+      { file: "03_sn27b_win_PRISM-ZH-001214.mp4", tag: "27B · 去重叠胜出", color: "var(--success)", title: "PRISM-ZH-001214 · ResNet 残差（3.57 vs 2.29）", desc: "左：Route A 图文严重碰撞；右：Route B 零重叠三段过渡，获盲审独胜。" },
+      { file: "04_sn27b_honest_Abetter_PRISM-ZH-004144.mp4", tag: "27B · 诚实反例 (A 优)", color: "var(--error)", title: "PRISM-ZH-004144 · 代数推导（Route A 4.43 > B 3.29）", desc: "左：Route A 完整流畅三步证明；右：Route B 在结尾出现行重叠，诚实保留反例。" },
+      { file: "05_sft14b_crashfix_PRISM-ZH-003772.mp4", tag: "14B · 修崩溃胜出", color: "var(--success)", title: "PRISM-ZH-003772 · 阶段卡片（3.29 vs 崩溃）", desc: "左：Route A 崩溃无产出；右：Route B 成功渲染完整动画。" },
+      { file: "06_sft14b_win_PRISM-ZH-003575.mp4", tag: "14B · 双渲染胜出", color: "var(--success)", title: "PRISM-ZH-003575 · 延迟奖励归因（3.57 vs 2.29）", desc: "左：Route A 遗漏核心归因语句；右：Route B 完整呈现双智能体-奖励图示。" },
+      { file: "07_sft14b_tie_PRISM-EN-000064.mp4", tag: "14B · 诚实平局", color: "var(--c4)", title: "PRISM-EN-000064 · 网络探测对比（3.14 vs 3.14）", desc: "双臂均渲染为纯文对比页，展示 14B 已渲染子集上的真实持平表现。" },
+      { file: "08_sft14b_honest_Abetter_PRISM-EN-001618.mp4", tag: "14B · 诚实反例 (A 优)", color: "var(--error)", title: "PRISM-EN-001618 · 依存句法公式（A 3.29 > B 2.14）", desc: "左：Route A 公式高亮整洁；右：Route B 出现原始 LaTeX 标记泄露，诚实披露缺陷。" }
+    ];
+
+    // Tab switching
+    const tabBtns = document.querySelectorAll("nav.tabs .btn");
+    const panels = {
+      overview: document.getElementById("tab-overview"),
+      dag: document.getElementById("tab-dag"),
+      tools: document.getElementById("tab-tools"),
+      explorer: document.getElementById("tab-explorer"),
+      results: document.getElementById("tab-results")
+    };
+    function switchTab(t) {
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+      Object.entries(panels).forEach(([k, el]) => el.classList.toggle("show", k === t));
+    }
+    tabBtns.forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // Render Hourly Chart
+    function renderHourly() {
+      const svg = document.getElementById("hourly-svg");
+      const n = HOURLY.length, barW = 13, gap = 3, padL = 40, padR = 16, padT = 28, padB = 46;
+      const W = Math.max(960, padL + padR + n * (barW + gap)), H = 260, plotH = H - padT - padB;
+      svg.setAttribute("width", W);
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      let s = "";
+      [0, 50, 100, 150, 200, 250].forEach(v => {
+        const y = padT + plotH - (v / 260) * plotH;
+        s += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-soft)" stroke-dasharray="${v ? '3,3' : ''}"/>`;
+        s += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`;
+      });
+      let lastDay = "";
+      HOURLY.forEach((h, i) => {
+        const [hour, steps, cmd, rw, sched, user, ckpt, wfSub] = h;
+        const x = padL + i * (barW + gap);
+        const other = Math.max(0, steps - cmd - rw - sched);
+        let cy = padT + plotH;
+        s += `<g class="bar-col" data-i="${i}">`;
+        [[cmd,"var(--c1)"],[rw,"var(--c2)"],[sched,"var(--c3)"],[other,"var(--c4)"]].forEach(([v,c]) => {
+          if (v <= 0) return;
+          const sh = (v / 260) * plotH;
+          cy -= sh;
+          s += `<rect x="${x}" y="${cy.toFixed(1)}" width="${barW}" height="${Math.max(1,sh).toFixed(1)}" fill="${c}" rx="1.5"/>`;
+        });
+        let my = cy - 7;
+        if (user) { s += `<circle cx="${x+barW/2}" cy="${my}" r="4" fill="var(--error)"/>`; my -= 9; }
+        if (ckpt) { s += `<circle cx="${x+barW/2}" cy="${my}" r="3.5" fill="var(--warning)"/>`; my -= 9; }
+        if (wfSub) { s += `<rect x="${x+barW/2-3.5}" y="${my-3.5}" width="7" height="7" fill="var(--success)" transform="rotate(45 ${x+barW/2} ${my})"/>`; }
+        const day = hour.slice(0,5);
+        if (day !== lastDay) {
+          if (i > 0) s += `<line x1="${x-2}" y1="${padT}" x2="${x-2}" y2="${padT+plotH+6}" stroke="var(--border)"/>`;
+          s += `<text x="${x+2}" y="${H-12}" font-size="12" font-weight="700" fill="var(--text)">${day}</text>`;
+          lastDay = day;
+        } else if (i % 6 === 0) {
+          s += `<text x="${x}" y="${H-28}" font-size="12" fill="var(--muted)">${hour.slice(6,8)}h</text>`;
+        }
+        s += `</g>`;
+      });
+      svg.innerHTML = s;
+      const box = document.getElementById("hourly-detail");
+      svg.querySelectorAll(".bar-col").forEach(el => {
+        const show = () => {
+          const [hour, steps, cmd, rw, sched, user, ckpt, wfSub] = HOURLY[+el.dataset.i];
+          box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+            <strong class="mono">${hour} CST</strong>
+            <span class="mono">总步数 <b>${steps}</b></span>
+            <span class="mono">Shell <b>${cmd}</b></span>
+            <span class="mono">读写 <b>${rw}</b></span>
+            <span class="mono">定时/任务 <b>${sched}</b></span>
+            ${user ? `<span class="tag" style="background:var(--error)">人类指令 ×${user}</span>` : ""}
+            ${ckpt ? `<span class="tag" style="background:var(--warning)">压缩 ×${ckpt}</span>` : ""}
+            ${wfSub ? `<span class="tag" style="background:var(--success)">多智能体 ×${wfSub}</span>` : ""}
+          </div>`;
+        };
+        el.addEventListener("mouseenter", show);
+        el.addEventListener("click", show);
+      });
+    }
+
+    // Render Phases
+    function renderPhases() {
+      const maxS = Math.max(...PHASES.map(p => p.steps));
+      const cols = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--warning)","var(--c5)","var(--error)","var(--c6)","var(--success)"];
+      const box = document.getElementById("phase-list");
+      box.innerHTML = PHASES.map((p, i) => `
+        <div class="phase-row" data-p="${p.id}">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="tag" style="background:${cols[i]}">${p.id}</span>
+              <strong>${p.name}</strong>
+            </div>
+            <div class="mono muted" style="font-size:12px;">
+              ${p.t0} → ${p.t1} · ${p.steps} 步 / ${p.tools} 工具${p.sub ? ` · ${p.sub} Subagent` : ""}${p.wf ? ` · ${p.wf} WF` : ""}
+            </div>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.max(8,Math.round(p.steps/maxS*100))}%;background:${cols[i]}"></div></div>
+          <div class="muted" style="font-size:12.5px;">${p.note}</div>
+        </div>`).join("");
+      box.querySelectorAll(".phase-row").forEach(el => el.addEventListener("click", () => {
+        document.getElementById("phase-select").value = el.dataset.p;
+        fState.phase = el.dataset.p;
+        renderExplorer();
+        switchTab("explorer");
+      }));
+    }
+
+    // Render DAG
+    let selDag = "n5";
+    function renderDag() {
+      const svg = document.getElementById("dag-svg");
+      const map = Object.fromEntries(DAG_NODES.map(n => [n.id, n]));
+      const col = st => st === "dead" ? "var(--error)" : st === "pivot" ? "var(--warning)" : st === "win" ? "var(--success)" : "var(--c1)";
+      let s = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)"/></marker></defs>`;
+      DAG_EDGES.forEach(([a,b,lbl]) => {
+        const na = map[a], nb = map[b], x1 = na.x+na.w, y1 = na.y+na.h/2, x2 = nb.x, y2 = nb.y+nb.h/2, mx = (x1+x2)/2;
+        const dead = nb.status === "dead";
+        s += `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${dead ? 'var(--error)' : 'var(--muted)'}" stroke-width="2" stroke-dasharray="${dead ? '5,4' : ''}" marker-end="url(#arr)"/>`;
+        if (lbl) s += `<text x="${mx}" y="${(y1+y2)/2-6}" text-anchor="middle" font-size="12" fill="var(--muted)">${lbl}</text>`;
+      });
+      DAG_NODES.forEach(n => {
+        const c = col(n.status), active = n.id === selDag;
+        s += `<g class="dag-node" data-id="${n.id}">
+          <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="var(--surface-2)" stroke="${c}" stroke-width="${active ? 3.5 : 1.8}"/>
+          <rect x="${n.x}" y="${n.y}" width="6" height="${n.h}" rx="3" fill="${c}"/>
+          <text x="${n.x+14}" y="${n.y+24}" font-size="13" font-weight="700" fill="var(--text)">${n.title}</text>
+          <text x="${n.x+14}" y="${n.y+43}" font-size="12" fill="var(--muted)">${n.sub}</text>
+          <text x="${n.x+14}" y="${n.y+n.h-9}" font-size="12" font-family="monospace" fill="${c}">${n.step}</text>
+        </g>`;
+      });
+      svg.innerHTML = s;
+      svg.querySelectorAll(".dag-node").forEach(el => el.addEventListener("click", () => { selDag = el.dataset.id; renderDag(); }));
+      const cur = map[selDag];
+      const lbl = cur.status === "dead" ? "证伪止损" : cur.status === "pivot" ? "关键纠偏" : cur.status === "win" ? "锁定盲测收敛" : "主线推进";
+      document.getElementById("dag-inspector").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;">
+          <span class="tag" style="background:${col(cur.status)}">${lbl}</span>
+          <strong>${cur.title} · ${cur.sub}</strong>
+          <span class="mono muted" style="font-size:12px;">(${cur.step})</span>
+        </div>
+        <div>${cur.detail}</div>`;
+    }
+
+    // Render Tools, Workflows & Subagents
+    function renderTools() {
+      const maxT = TOOLS[0][1];
+      const pal = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)"];
+      document.getElementById("tool-bars").innerHTML = TOOLS.map(([n,c,d],i) => `
+        <div>
+          <div class="row-between" style="font-size:12px;">
+            <div><code class="mono" style="font-weight:700;">${n}</code> <span class="muted">${d}</span></div>
+            <strong class="mono">${c}</strong>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.max(3,Math.round(c/maxT*100))}%;background:${pal[i%pal.length]}"></div></div>
+        </div>`).join("");
+
+      document.getElementById("wf-list").innerHTML = WORKFLOWS.map(w => `
+        <div class="detail-box row-between" style="padding:9px 11px;font-size:12px;">
+          <div><span class="badge" style="margin-right:6px;">Step #${w.step}</span>${w.desc}</div>
+          <span class="mono muted">${w.ts}</span>
+        </div>`).join("");
+
+      document.getElementById("subagent-grid").innerHTML = SUBAGENTS.map(s => `
+        <div class="detail-box stack" style="gap:8px;justify-content:space-between;">
+          <div class="stack" style="gap:6px;">
+            <div class="row-between">
+              <span class="badge">${s.phase} · Step #${s.step}</span>
+              <span class="mono muted" style="font-size:12px;">${s.idx}</span>
+            </div>
+            <h3>${s.role}</h3>
+            <div class="muted" style="font-size:12.5px;">${s.outcome}</div>
+          </div>
+          <div class="row-between mono muted" style="font-size:12px;padding-top:8px;border-top:1px solid var(--border-soft);">
+            <span>${s.steps} 步 / ${s.tools} 工具</span>
+            <span>${s.t0} → ${s.t1.slice(6)}</span>
+          </div>
+        </div>`).join("");
+    }
+
+    // Render Explorer
+    const fState = { kind: "all", phase: "all", q: "" };
+    const pSel = document.getElementById("phase-select");
+    PHASES.forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.id}: ${p.name}`; pSel.appendChild(o); });
+    const KM = {
+      user: ["人类指令", "var(--error)"],
+      subagent: ["隔离 Subagent", "var(--success)"],
+      workflow: ["Workflow", "var(--c2)"],
+      checkpoint: ["压缩 Checkpoint", "var(--warning)"],
+      focus: ["阶段里程碑", "var(--c1)"]
+    };
+    function renderExplorer() {
+      const q = fState.q.trim().toLowerCase();
+      const rows = EVENTS.filter(([st,ts,ph,k,ti,de]) => {
+        if (fState.kind !== "all" && k !== fState.kind) return false;
+        if (fState.phase !== "all" && ph !== fState.phase) return false;
+        if (q && !`${st} ${ts} ${ph} ${ti} ${de}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("explorer-count").textContent = `显示 ${rows.length} / ${EVENTS.length} 条关键轨迹节点`;
+      document.getElementById("explorer-list").innerHTML = rows.map(([st,ts,ph,k,ti,de]) => {
+        const [lbl, bg] = KM[k] || KM.focus;
+        return `<div class="ev-item">
+          <div class="ev-meta">
+            <span class="badge">#${String(st).padStart(4,"0")}</span>
+            <span class="muted">${ts}</span>
+            <strong>${ph}</strong>
+          </div>
+          <div class="ev-body">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:3px;">
+              <span class="tag" style="background:${bg}">${lbl}</span>
+              <strong>${ti}</strong>
+            </div>
+            <div class="muted" style="font-size:12.5px;">${de}</div>
+          </div>
+        </div>`;
+      }).join("") || `<div class="detail-box muted" style="text-align:center;">没有匹配的轨迹节点</div>`;
+    }
+    document.querySelectorAll("#kind-filters .pill").forEach(b => b.addEventListener("click", () => {
+      fState.kind = b.dataset.kind;
+      document.querySelectorAll("#kind-filters .pill").forEach(x => x.classList.toggle("active", x === b));
+      renderExplorer();
+    }));
+    pSel.addEventListener("change", () => { fState.phase = pSel.value; renderExplorer(); });
+    document.getElementById("search-input").addEventListener("input", e => { fState.q = e.target.value; renderExplorer(); });
+
+    // Render Videos
+    document.getElementById("video-grid").innerHTML = DEMOS.map(v => `
+      <div class="video-card">
+        <video controls preload="metadata" playsinline src="./fresh400_demos/${v.file}"></video>
+        <div class="video-info">
+          <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:5px;">
+            <span class="tag" style="background:${v.color}">${v.tag}</span>
+            <strong>${v.title}</strong>
+          </div>
+          <div class="muted">${v.desc}</div>
+        </div>
+      </div>`).join("");
+
+    renderHourly();
+    renderPhases();
+    renderDag();
+    renderTools();
+    renderExplorer();
+  </script>
+</body>
+</html>
