@@ -556,12 +556,22 @@
                 <td class="num">0.0524</td>
               </tr>
               <tr>
-                <td>SGA 符号场景图修补 · 第 1 轮原生输出<span class="tag-v venue">2026</span></td>
+                <td>Code2Video VLM Critic · 第 1 轮原生<span class="tag-v venue">ICML 2026</span></td>
                 <td class="num">最多 4×</td>
-                <td class="num">评测收尾中</td>
-                <td class="num">53.25%</td>
-                <td class="num">评测收尾中</td>
+                <td class="num">87.50%</td>
+                <td class="num">46.25%</td>
+                <td class="num">38.75%</td>
                 <td class="num">36.00%</td>
+                <td class="num">6.39</td>
+                <td class="num">0.0678</td>
+              </tr>
+              <tr>
+                <td>SGA 符号场景图修补 · 第 2 轮原生<span class="tag-v venue">2026</span></td>
+                <td class="num">最多 5×</td>
+                <td class="num">收尾中</td>
+                <td class="num">54.75%</td>
+                <td class="num">收尾中</td>
+                <td class="num">34.00%</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
               </tr>
@@ -660,7 +670,7 @@
           </table>
         </div>
         <p class="tbl-note">
-          注：<strong>Code2Video (ICML 2026) VLM Critic 多轮精修</strong>（334 条已 100% 语法通过）及 <strong>SGA 第 2 轮</strong>正在实时 CPU 渲染评测中，完工后自动补入本表。
+          注：<strong>Code2Video (ICML 2026) R1</strong> 在叠加 6×6 网格视觉锚点 + 350 次 VLM Critic + 334 次重写后，原生端到端仅 <strong>38.75%</strong>（落后我方 1× 单次 <strong>-32.00 pp</strong>）；其「免费接布局引擎」与第 2 轮精修、以及 <strong>SGA 第 2 轮</strong>全量评测正在收官。
           配对 McNemar 检验：27B 双信号版相对零训练布局基线，端到端通过率 <strong>+25.25 pp (p = 2.93×10⁻¹⁵)</strong>、真实出片率 <strong>+25.25 pp (p = 8.64×10⁻²⁰)</strong>；零 VLM 版已贡献 85%–95% 主增益（p = 3.34×10⁻¹¹）。
         </p>
       </div>
@@ -756,6 +766,15 @@
                 <td class="num">52.14%</td>
                 <td class="num">0.1728</td>
                 <td class="num">0.0210</td>
+              </tr>
+              <tr>
+                <td>PRISM-SFT-14B + 本文零 VLM 版（无布局修正）</td>
+                <td class="num">84.62%</td>
+                <td class="num">21.37%</td>
+                <td class="num">18.80%</td>
+                <td class="num">39.32%</td>
+                <td class="num">0.2300</td>
+                <td class="num">0.0502</td>
               </tr>
               <tr class="row-hl">
                 <td><strong>PRISM-SFT-14B + 确定性布局修正（零训练）</strong><span class="tag-v ours">3.7× 端到端</span></td>
