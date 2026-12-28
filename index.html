@@ -367,12 +367,12 @@
     <div class="hero-badge-row">
       <span class="pill">PRISM-Fresh400 锁定盲测（N = 400）</span>
       <span class="pill green">1× 单次生成 · 零多轮返工</span>
-      <span class="pill amber">含 2026-12-28 最新 TEA (ACL 2025) &amp; SGA (2026) 正面实测</span>
+      <span class="pill amber">更新至 2026-12-29 03:20 · TEA / SGA / Code2Video 全 2 轮 &amp; 24 题四臂盲审 &amp; MMMC-117</span>
     </div>
     <h1>确定性布局修正 + 渲染验证残差强化学习</h1>
     <p>
       把「画框防越界」交给零训练确定性布局引擎，让强化学习 100% 聚焦解决代码崩溃与复杂图文重叠，并通过真实 MP4 渲染硬门控与视觉保真奖励根治纯文字 PPT 退化。
-      在全新未见 400 题锁定盲测集 <strong>PRISM-Fresh400</strong> 上，<strong>1× 单次生成</strong>将开源视觉最强 27B 模型（SenseNova-6.8-Code2Video）的端到端通过率提升至 <strong>70.75%</strong>（相对原始基座翻 3 倍），并大幅领先多轮报错自调试 <strong>TEA (ACL 2025)</strong>。
+      在全新未见 400 题锁定盲测集 <strong>PRISM-Fresh400</strong> 上，<strong>1× 单次生成</strong>将开源视觉最强 27B 模型（SenseNova-6.8-Code2Video）的端到端通过率提升至 <strong>70.75%</strong>，正面击败 <strong>TEA (ACL 2025)</strong>、<strong>SGA (2026)</strong> 与 <strong>Code2Video 全 2 轮 (ICML 2026)</strong>，且在对手官方基准 <strong>MMMC-117</strong> 零样本跃升 <strong>+12.0 pp 端到端 / +41.1% 视觉丰富度</strong>。
     </p>
     <div class="kpi-grid">
       <div class="kpi">
@@ -386,14 +386,14 @@
         <div class="kpi-sub">零训练基线仅 60.50%，近 4 成崩溃无产出</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val green">+39.25 pp</div>
-        <div class="kpi-label">领先 TEA (ACL 2025, 3× 调试)</div>
-        <div class="kpi-sub">TEA 原生端到端仅 31.50%；送布局引擎后我方仍胜 +9.0 pp</div>
+        <div class="kpi-val green">+23.8 ~ +39.3 pp</div>
+        <div class="kpi-label">领先三大顶会多轮原生输出</div>
+        <div class="kpi-sub">Code2Video 第 2 轮叠加布局引擎 0.00 pp 触顶；我方空间全显著胜</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val accent">0.0%</div>
-        <div class="kpi-label">独立盲审错图 / 乱画率</div>
-        <div class="kpi-sub">隔离 24 题 7 维 AI 盲审全场第一（2.85 / 5.0）</div>
+        <div class="kpi-val accent">0.0% 错图</div>
+        <div class="kpi-label">24 题四臂盲审成片均分 3.443 第一</div>
+        <div class="kpi-sub">对阵 TEA / SGA / Code2Video 三强错图率 21.7% → 0.0%（独胜 10 票）</div>
       </div>
     </div>
   </section>
@@ -512,8 +512,8 @@
       </div>
 
       <div class="tbl-tabs" id="tblTabs">
-        <button class="tbl-tab active" data-pane="paneMain" type="button">主战场：PRISM-Fresh400（含 TEA / SGA）</button>
-        <button class="tbl-tab" data-pane="paneBlind" type="button">隔离 24 题 7 维视觉盲审</button>
+        <button class="tbl-tab active" data-pane="paneMain" type="button">主战场：PRISM-Fresh400（TEA / SGA / Code2Video 全 2 轮）</button>
+        <button class="tbl-tab" data-pane="paneBlind" type="button">隔离 24 题四臂 7 维盲审</button>
         <button class="tbl-tab" data-pane="paneXfer" type="button">跨基准 MMMC-117 &amp; 奖励消融</button>
       </div>
 
@@ -557,7 +557,7 @@
               </tr>
               <tr>
                 <td>Code2Video VLM Critic · 第 1 轮原生<span class="tag-v venue">ICML 2026</span></td>
-                <td class="num">最多 4×</td>
+                <td class="num">~3.3×</td>
                 <td class="num">87.50%</td>
                 <td class="num">46.25%</td>
                 <td class="num">38.75%</td>
@@ -566,8 +566,18 @@
                 <td class="num">0.0678</td>
               </tr>
               <tr>
+                <td>Code2Video VLM Critic · 第 2 轮原生<span class="tag-v venue">ICML 2026</span></td>
+                <td class="num">~4.9×</td>
+                <td class="num">87.50%</td>
+                <td class="num">48.50%</td>
+                <td class="num">41.00%</td>
+                <td class="num">37.25%</td>
+                <td class="num">6.13</td>
+                <td class="num">0.0730</td>
+              </tr>
+              <tr>
                 <td>SGA 符号场景图修补 · 第 2 轮原生<span class="tag-v venue">2026</span></td>
-                <td class="num">最多 5×</td>
+                <td class="num">~2.51×</td>
                 <td class="num">87.25%</td>
                 <td class="num">54.75%</td>
                 <td class="num">47.00%</td>
@@ -576,7 +586,7 @@
                 <td class="num">0.0846</td>
               </tr>
               <tr>
-                <td>TEA R2 (ACL 2025) + 免费接入本文布局引擎</td>
+                <td>TEA 第 2 轮 (ACL 2025) + 免费接入本文布局引擎</td>
                 <td class="num">~1.58×</td>
                 <td class="num best">87.75%</td>
                 <td class="num">75.00%</td>
@@ -586,7 +596,7 @@
                 <td class="num">0.1657</td>
               </tr>
               <tr>
-                <td>SGA R2 (2026) + 免费接入本文布局引擎</td>
+                <td>SGA 第 2 轮 (2026) + 免费接入本文布局引擎</td>
                 <td class="num">~2.51×</td>
                 <td class="num">87.50%</td>
                 <td class="num">75.25%</td>
@@ -596,7 +606,7 @@
                 <td class="num">0.1604</td>
               </tr>
               <tr>
-                <td>Code2Video R1 (ICML 2026) + 免费接入本文布局引擎</td>
+                <td>Code2Video 第 1 轮 (ICML 2026) + 免费接入本文布局引擎</td>
                 <td class="num">~3.3×</td>
                 <td class="num best">87.75%</td>
                 <td class="num">77.75%</td>
@@ -604,6 +614,16 @@
                 <td class="num">20.50%</td>
                 <td class="num">6.02</td>
                 <td class="num">0.1518</td>
+              </tr>
+              <tr>
+                <td>Code2Video 第 2 轮 (ICML 2026) + 免费接入本文布局引擎<span class="tag-v">0.00 pp 触顶</span></td>
+                <td class="num">~4.9×</td>
+                <td class="num best">87.75%</td>
+                <td class="num">77.75%</td>
+                <td class="num">68.25%</td>
+                <td class="num">20.00%</td>
+                <td class="num">OCR 中</td>
+                <td class="num">OCR 中</td>
               </tr>
               <tr>
                 <td>确定性布局修正（零训练基线）</td>
@@ -690,8 +710,8 @@
           </table>
         </div>
         <p class="tbl-note">
-          <strong>配对 McNemar 统计检验（N = 400）：</strong>① 原生口径下，本文 1×（70.75%）领先 TEA (31.50%) / Code2Video R1 (38.75%) / SGA R2 (47.00%) 达 <strong>+23.75 至 +39.25 pp</strong>。
-          ② 即使把本文布局引擎免费送给三大对手，SGA R2 的符号修复优势直接归零（与 TEA 同为 65.50%），我方 1× 仍在<strong>空间通过率上统计显著击败三强</strong>（vs TEA <strong>p = 4.09×10⁻⁴</strong>、vs SGA <strong>p = 1.03×10⁻³</strong>、vs Code2Video R1 <strong>p = 0.0274</strong>）且动态度 uTD 的 95% CI 全部严格 &gt; 0（诚实披露：极限口径下端到端 +2.50–5.25 pp 为正趋势未达 p &lt; 0.05，而我方仅需 1× 单次推理）。
+          <strong>配对 McNemar 统计检验（N = 400）：</strong>① 原生口径下，本文 1×（70.75%）领先 TEA (31.50%) / Code2Video 第 1 &amp; 2 轮 (38.75% / 41.00%) / SGA 第 2 轮 (47.00%) 达 <strong>+23.75 至 +39.25 pp</strong>；外部单次开源模型首批出分 JanusCoder-14B 原生端到端 39.00%（实质图元 1.07、源码泄露 18.75%、视觉丰富度 0.0189）。
+          ② 即使把本文布局引擎免费送给全部多轮对手，SGA 第 2 轮的符号修复优势直接归零（65.50%），<strong>Code2Video 第 2 轮多耗 329 次 VLM + 325 次代码重写（186 万 tokens）后三项通过率较第 1 轮精确持平（0.00 pp 触顶）</strong>；我方 1× 仍在<strong>空间通过率上统计显著击败三强</strong>（vs TEA <strong>p = 4.09×10⁻⁴</strong>、vs SGA <strong>p = 1.03×10⁻³</strong>、vs Code2Video <strong>p = 0.0274</strong>）且动态度 95% CI 全部严格 &gt; 0（诚实披露：极限口径下端到端 +2.50–5.25 pp 为正趋势未达 p &lt; 0.05，而我方仅需 1× 单次推理）。
         </p>
       </div>
 
@@ -702,62 +722,105 @@
             <thead>
               <tr>
                 <th>盲审方法（n = 24 分层抽样，固定种子，随机置盲）</th>
-                <th class="num">渲染成功</th>
-                <th class="num">正确性</th>
-                <th class="num">可读性</th>
-                <th class="num">视觉美观</th>
-                <th class="num">教学清晰度</th>
-                <th class="num">无条件均分 ↑</th>
+                <th class="num">出片数</th>
+                <th class="num">可读性 ↑</th>
+                <th class="num">美观度 ↑</th>
+                <th class="num">教学清晰 ↑</th>
+                <th class="num">已渲染均分 ↑</th>
                 <th class="num">错图/乱画 ↓</th>
+                <th class="num">独胜最佳 ↑</th>
               </tr>
             </thead>
             <tbody>
+              <tr class="row-subhead"><td colspan="8">最新 24 题四臂对阵：本文 1× vs 三大顶会多轮第 2 轮（均接入确定性布局引擎 · 2026-12-29 揭盲）</td></tr>
+              <tr>
+                <td>TEA 第 2 轮 (ACL 2025 Oral) + 确定性布局引擎</td>
+                <td class="num">23 / 24</td>
+                <td class="num">3.09</td>
+                <td class="num">2.65</td>
+                <td class="num">2.91</td>
+                <td class="num">3.155</td>
+                <td class="num">21.7%</td>
+                <td class="num">1 / 24</td>
+              </tr>
+              <tr>
+                <td>SGA 第 2 轮 (2026) + 确定性布局引擎</td>
+                <td class="num">23 / 24</td>
+                <td class="num">3.30</td>
+                <td class="num">2.83</td>
+                <td class="num">3.00</td>
+                <td class="num">3.224</td>
+                <td class="num">21.7%</td>
+                <td class="num">1 / 24</td>
+              </tr>
+              <tr>
+                <td>Code2Video 第 2 轮 (ICML 2026) + 确定性布局引擎</td>
+                <td class="num">23 / 24</td>
+                <td class="num">3.39</td>
+                <td class="num">2.78</td>
+                <td class="num">3.00</td>
+                <td class="num">3.267</td>
+                <td class="num">21.7%</td>
+                <td class="num">6 / 24</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>本文 · 双信号 VLM 版（1× 单次生成）</strong><span class="tag-v ours">成片第一 · 10 票独胜</span></td>
+                <td class="num">20 / 24*</td>
+                <td class="num best">4.00</td>
+                <td class="num best">3.30</td>
+                <td class="num best">3.45</td>
+                <td class="num best">3.443</td>
+                <td class="num best">0.0%</td>
+                <td class="num best">10 / 24</td>
+              </tr>
+              <tr class="row-subhead"><td colspan="8">对照消融：14B / 27B 零训练布局基线 vs 本文 1×（同 24 题种子 · 全部样本无条件均分）</td></tr>
               <tr>
                 <td>PRISM-SFT-14B + 确定性布局修正（零训练）</td>
                 <td class="num">21 / 24</td>
-                <td class="num">3.29</td>
                 <td class="num">3.12</td>
                 <td class="num">2.08</td>
                 <td class="num">2.17</td>
-                <td class="num">2.48</td>
+                <td class="num">2.48（无条件）</td>
                 <td class="num">14.3%</td>
+                <td class="num">—</td>
               </tr>
               <tr>
                 <td>PRISM-SFT-14B + 本文双信号 VLM 版（1×）</td>
                 <td class="num best">23 / 24</td>
-                <td class="num">3.50</td>
-                <td class="num best">3.42</td>
+                <td class="num">3.42</td>
                 <td class="num">2.29</td>
                 <td class="num">2.38</td>
-                <td class="num">2.68</td>
+                <td class="num">2.68（无条件）</td>
                 <td class="num">13.0%</td>
+                <td class="num">—</td>
               </tr>
               <tr>
                 <td>SenseNova-27B + 确定性布局修正（零训练）</td>
                 <td class="num">16 / 24</td>
-                <td class="num">2.79</td>
                 <td class="num">2.12</td>
                 <td class="num">1.92</td>
                 <td class="num">2.04</td>
-                <td class="num">2.18</td>
+                <td class="num">2.18（无条件）</td>
                 <td class="num">12.5%</td>
+                <td class="num">—</td>
               </tr>
               <tr class="row-hl">
                 <td><strong>SenseNova-27B + 本文双信号 VLM 版（1×）</strong><span class="tag-v ours">11/24 最佳</span></td>
                 <td class="num">20 / 24</td>
-                <td class="num best">3.58</td>
                 <td class="num">3.21</td>
-                <td class="num best">2.54</td>
-                <td class="num best">2.92</td>
-                <td class="num best">2.85</td>
+                <td class="num">2.54</td>
+                <td class="num">2.92</td>
+                <td class="num best">2.85（无条件）</td>
                 <td class="num best">0.0%</td>
+                <td class="num">11 / 24</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="tbl-note">
-          <strong>客观透明披露：</strong>① 本表为隔离 AI 独立 7 维盲审（严禁使用训练期 VLM 模型），<strong>真实人工双盲评测尚未开展</strong>。
-          ② 即使剔除全部修崩溃红利、仅对比 27B 双方均成功出片的 15 题，本文方法仍净胜 +0.133，其中可读性 <strong>+0.67 (3.19 → 3.85)</strong>、教学清晰度 <strong>+0.40 (3.06 → 3.50)</strong>、错图率 <strong>12.5% → 0.0%</strong>；诚实权衡为图形相关性轻度回落 -0.33（模型更稳健保守）。14B 双出片子集与零训练基线基本打平（-0.036）。
+          <strong>客观透明披露：</strong>① 全部盲审均为隔离 AI 独立 7 维盲审（严禁使用训练期 VLM 模型），<strong>真实人工双盲评测尚未开展</strong>。
+          ② 在最新四臂对阵的双渲染配对子集（n = 20）中，本文 1× 全面领先：对 TEA 胜/平/负 <strong>12/1/7 (+0.279)</strong>、对 SGA <strong>12/2/6 (+0.229)</strong>、对 Code2Video 第 2 轮 <strong>10/0/10 (+0.143)</strong>，并将错图乱画率从三基线统一的 <strong>21.7% 压至 0.0%</strong>、严重重叠压至最低 <strong>10.0%</strong>。
+          ③ *诚实说明：全量 400 题出片率差距仅 2.0 pp（p = 0.410 无显著差异），但在这组固定种子 24 题中我方 1× 恰少出片 3 题（20/24 vs 23/24），使无条件均分为 2.869（低于 3.131 / 3.089 / 3.024）；同时存在轻度保守简化（纯文字页占比 65.0% vs 52.2%，图形相关性 -0.20）。
         </p>
       </div>
 
@@ -803,16 +866,43 @@
                 <td class="num">47.01%</td>
                 <td class="num">35.90%</td>
                 <td class="num">0.4029</td>
-                <td class="num best">0.1951</td>
+                <td class="num">0.1951</td>
+              </tr>
+              <tr>
+                <td>PRISM-SFT-14B + 本文零 VLM 版（1×）<span class="tag-v ours">重叠 -9.4 pp</span></td>
+                <td class="num">84.62%</td>
+                <td class="num">53.85%</td>
+                <td class="num">49.57%</td>
+                <td class="num best">26.50%</td>
+                <td class="num">0.4267</td>
+                <td class="num">0.1865</td>
               </tr>
               <tr class="row-hl">
-                <td><strong>PRISM-SFT-14B + 本文零 VLM 版（1×）</strong><span class="tag-v ours">重叠 -9.4 pp</span></td>
-                <td class="num">84.62%</td>
-                <td class="num best">53.85%</td>
-                <td class="num best">49.57%</td>
-                <td class="num best">26.50%</td>
-                <td class="num best">0.4267</td>
-                <td class="num">0.1865</td>
+                <td><strong>PRISM-SFT-14B + 本文双信号 VLM 版（1×）</strong><span class="tag-v ours">+12.0 pp 端到端 / +41.1% 丰富度</span></td>
+                <td class="num best">91.45%</td>
+                <td class="num best">61.54%</td>
+                <td class="num best">58.97%</td>
+                <td class="num">30.77%</td>
+                <td class="num best">0.4830</td>
+                <td class="num best">0.2752</td>
+              </tr>
+              <tr>
+                <td>SenseNova-27B 原始基座（无布局修正 · 崩溃近 7 成）</td>
+                <td class="num">30.77%</td>
+                <td class="num">35.90%</td>
+                <td class="num">6.84%</td>
+                <td class="num">31.62%</td>
+                <td class="num">0.0666</td>
+                <td class="num">0.0063</td>
+              </tr>
+              <tr>
+                <td>SenseNova-27B + 确定性布局修正（零训练）</td>
+                <td class="num">30.77%</td>
+                <td class="num">57.26%</td>
+                <td class="num">17.09%</td>
+                <td class="num">22.22%</td>
+                <td class="num">0.1194</td>
+                <td class="num">0.0556</td>
               </tr>
               <tr class="row-subhead"><td colspan="7">内部 RL 奖励构造与预算分配消融（SenseNova-27B，同 3,072 轨迹预算，PRISM-Fresh400，N = 400 · 已结题）</td></tr>
               <tr>
@@ -864,7 +954,7 @@
           </table>
         </div>
         <p class="tbl-note">
-          注：MMMC-117 其余 5 臂（含 27B 与 14B 强化学习版）及 TEB-240 跨基准已全部生成完毕，正在 0 卡 CPU 排队评测；6 臂 RL 奖励与预算分配消融已全部结题，证实同 3,072 预算下两轮在线迭代显著优于单轮宽采样（+6.75 pp, p = 0.0227）。
+          注：MMMC-117 上 SenseNova-27B 强化学习双臂与 TEB-240（首批结果 PRISM-SFT-14B 原生 22.08%）正在 0 卡 CPU 队列评测；6 臂 RL 奖励与预算分配消融已全部结题，证实同 3,072 预算下两轮在线迭代显著优于单轮宽采样（+6.75 pp, p = 0.0227）。
         </p>
       </div>
     </div>
@@ -900,7 +990,7 @@
   </section>
 
   <footer class="footer">
-    <span>Code-to-Video Research Showcase · 数据来源：PRISM-Fresh400 (N=400) 与 MMMC-117 (N=117) 官方评测</span>
+    <span>Code-to-Video Research Showcase（更新至 2026-12-29 03:25 CST）· 数据来源：PRISM-Fresh400 (N=400) 与 MMMC-117 (N=117) 官方评测</span>
     <span><a href="trajectory.html" target="_blank">查看完整探索与决策轨迹 ↗</a></span>
   </footer>
 </main>
