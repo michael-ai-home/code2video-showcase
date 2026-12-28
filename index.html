@@ -576,8 +576,8 @@
                 <td class="num">0.0846</td>
               </tr>
               <tr>
-                <td>TEA 报错自调试 + 免费接入本文确定性布局引擎</td>
-                <td class="num">最多 3×</td>
+                <td>TEA R2 (ACL 2025) + 免费接入本文布局引擎</td>
+                <td class="num">~1.58×</td>
                 <td class="num best">87.75%</td>
                 <td class="num">75.00%</td>
                 <td class="num">65.50%</td>
@@ -586,14 +586,24 @@
                 <td class="num">0.1657</td>
               </tr>
               <tr>
-                <td>Code2Video R1 + 免费接入本文确定性布局引擎</td>
-                <td class="num">最多 4×</td>
-                <td class="num">计分中</td>
+                <td>SGA R2 (2026) + 免费接入本文布局引擎</td>
+                <td class="num">~2.51×</td>
+                <td class="num">87.50%</td>
+                <td class="num">75.25%</td>
+                <td class="num">65.50%</td>
+                <td class="num">21.50%</td>
+                <td class="num">6.53</td>
+                <td class="num">0.1604</td>
+              </tr>
+              <tr>
+                <td>Code2Video R1 (ICML 2026) + 免费接入本文布局引擎</td>
+                <td class="num">~3.3×</td>
+                <td class="num best">87.75%</td>
                 <td class="num">77.75%</td>
-                <td class="num">计分中</td>
+                <td class="num">68.25%</td>
                 <td class="num">20.50%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
+                <td class="num">6.02</td>
+                <td class="num">0.1518</td>
               </tr>
               <tr>
                 <td>确定性布局修正（零训练基线）</td>
@@ -680,8 +690,8 @@
           </table>
         </div>
         <p class="tbl-note">
-          注：<strong>Code2Video (ICML 2026) R1</strong> 在叠加 6×6 网格视觉锚点 + 350 次 VLM Critic + 334 次重写后，原生端到端仅 <strong>38.75%</strong>（落后我方 1× 单次 <strong>-32.00 pp</strong>）；其「免费接布局引擎」与第 2 轮精修、以及 <strong>SGA 第 2 轮</strong>全量评测正在收官。
-          配对 McNemar 检验：27B 双信号版相对零训练布局基线，端到端通过率 <strong>+25.25 pp (p = 2.93×10⁻¹⁵)</strong>、真实出片率 <strong>+25.25 pp (p = 8.64×10⁻²⁰)</strong>；零 VLM 版已贡献 85%–95% 主增益（p = 3.34×10⁻¹¹）。
+          <strong>配对 McNemar 统计检验（N = 400）：</strong>① 原生口径下，本文 1×（70.75%）领先 TEA (31.50%) / Code2Video R1 (38.75%) / SGA R2 (47.00%) 达 <strong>+23.75 至 +39.25 pp</strong>。
+          ② 即使把本文布局引擎免费送给三大对手，SGA R2 的符号修复优势直接归零（与 TEA 同为 65.50%），我方 1× 仍在<strong>空间通过率上统计显著击败三强</strong>（vs TEA <strong>p = 4.09×10⁻⁴</strong>、vs SGA <strong>p = 1.03×10⁻³</strong>、vs Code2Video R1 <strong>p = 0.0274</strong>）且动态度 uTD 的 95% CI 全部严格 &gt; 0（诚实披露：极限口径下端到端 +2.50–5.25 pp 为正趋势未达 p &lt; 0.05，而我方仅需 1× 单次推理）。
         </p>
       </div>
 
