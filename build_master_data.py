@@ -480,8 +480,11 @@ def main():
         }
 
     if new_pc9b:
-        pc9b_row = oss_row("PrismaCoder-9B (修复场景选择重测)", "arXiv 2026", "9B",
-                           new_pc9b["raw"], new_pc9b["det_full"], note="使用 AST 具体场景类选择修复空基类误选")
+        pc9b_row = oss_row(
+            "PrismaCoder-9B (AST 修复重测)", "arXiv 2026", "9B",
+            new_pc9b["raw"], new_pc9b["det_full"],
+            note="初始 2.75% 为 PRISM 默认正则误选空基类 TeachingScene 所致，已改用 AST 具体场景类选择完成全量 400 题重测。",
+        )
     else:
         pc9b_row = {
             "label": "PrismaCoder-9B", "venue": "arXiv 2026", "params": "9B", "status": "reeval", "is_ours": False,
@@ -601,6 +604,22 @@ def main():
             "sp_delta_pp": round((s_win - s_loss) / 4.0, 2), "sp_ci95": s_ci,
             "sp_p": s_p, "sp_p_str": fmt_p(s_p), "sp_sig": s_p < 0.05,
         })
+    if new_pc9b and "paired_comparisons" in new_pc9b:
+        pc_comp = new_pc9b["paired_comparisons"]
+        for mode, opp_lbl in [("raw", "PrismaCoder-9B (Raw)"), ("det_full", "PrismaCoder-9B + 排版模块")]:
+            ck = f"Ours_27B_R2B2_det_vs_PrismaCoder9B_{mode}"
+            if ck in pc_comp:
+                cj = pc_comp[ck]["joint"]
+                cs = pc_comp[ck]["sp"]
+                t10.append({
+                    "opponent": opp_lbl, "n": cj["n"],
+                    "joint_win": cj["win"], "joint_tie_pass": cj["tie_pass"], "joint_tie_fail": cj["tie_fail"], "joint_loss": cj["loss"],
+                    "joint_delta_pp": cj["delta_pp"], "joint_ci95": cj["ci95_pp"],
+                    "joint_p": cj["mcnemar_p"], "joint_p_str": fmt_p(cj["mcnemar_p"]), "joint_sig": cj["mcnemar_p"] < 0.05,
+                    "sp_win": cs["win"], "sp_tie_pass": cs["tie_pass"], "sp_tie_fail": cs["tie_fail"], "sp_loss": cs["loss"],
+                    "sp_delta_pp": cs["delta_pp"], "sp_ci95": cs["ci95_pp"],
+                    "sp_p": cs["mcnemar_p"], "sp_p_str": fmt_p(cs["mcnemar_p"]), "sp_sig": cs["mcnemar_p"] < 0.05,
+                })
     write_csv(
         "table10_paired_wtl.csv",
         ["Opponent", "N", "Joint_OursWin", "Joint_TieBothPass", "Joint_TieBothFail", "Joint_OppWin", "Joint_Delta_pp", "Joint_McNemar_p", "Joint_Sig05",
@@ -646,6 +665,8 @@ def main():
         "completed_top_venue_papers": len(completed_papers),
         "running_top_venue_papers": (0 if new_pivot else 1) + (0 if new_ma else 1),
         "completed_oss_models": 4 if not new_pc9b else 5,
+        "pc9b_done": bool(new_pc9b),
+        "running_items": [x for x, ok in [("PIVOT", bool(new_pivot)), ("ManimAgent", bool(new_ma)), ("PrismaCoder-9B", bool(new_pc9b))] if not ok],
         "sp_sig_wins_same_layout": sp_sig_det_rivals,
         "joint_sig_wins_raw": jnt_sig_raw_rivals,
         "blind_n": n_blind,
@@ -685,8 +706,8 @@ def main():
          "diff": "通用视觉代码模型；在 PRISM 上倾向输出极少图形的文字页（sgeom=1.32, uPADVC=0.0495）。"},
         {"name": "PrismaCoder-9B", "venue": "arXiv 2026 Preprint", "year": "2026",
          "paper": "https://arxiv.org/abs/2610.20538", "github": "",
-         "oss": "开源权重", "comparable": "开源代码模型对比", "status": "已修复重测" if new_pc9b else "修复重测中（表 8）",
-         "diff": "专训动画代码模型；脚本采用 TeachingScene 继承结构，正以 AST 场景选择重测真实出片率。"},
+         "oss": "开源权重", "comparable": "开源代码模型对比", "status": "已完测 (表 8/10, AST 修复重测)" if new_pc9b else "修复重测中（表 8）",
+         "diff": "专训动画代码模型；采用 TeachingScene 继承结构，AST 修复重测后真实出片率 87.50%，但无强化学习约束时内部元素重叠高（Raw 68.25% / +Layout 36.25%，合格率 49.00%）。" if new_pc9b else "专训动画代码模型；脚本采用 TeachingScene 继承结构，正以 AST 场景选择重测真实出片率。"},
         {"name": "ALGOGEN", "venue": "ACL 2026 Findings", "year": "2026",
          "paper": "https://aclanthology.org/2026.findings-acl.156/", "github": "https://github.com/MAC-AutoML/ALGOGEN-lab",
          "oss": "官方开源", "comparable": "仅限算法题子集（<3%）", "status": "域不匹配说明（仅覆盖 5 类数据结构轨迹）",
@@ -718,7 +739,7 @@ def main():
     ]
 
     master = {
-        "schema_version": "3.0",
+        "schema_version": "3.1",
         "exact_r0_tokens": EXACT_R0_TOKENS,
         "kpis": kpis,
         "tables": {
@@ -738,7 +759,11 @@ def main():
             "cost_footnote": "Token 为 400 题实测均值（SenseNova-27B 分词器逐样本统计：输入 240.9 + 基座输出 1,037.6 = 1,278.5；Ours 输出 931.5 -> 总计 1,172.4），首轮 GPU 秒为按实测吞吐估算。",
             "blind_footnote": f"当前 N={n_blind} 为 AI 独立视觉盲审（禁用训练期使用的 Qwen3.8-27B，匿名打乱四组视频顺序；尚未开展人工评测）；100 题扩样盲审正在补跑。",
             "sga_footnote": "SGA (EMNLP 2026 Findings) 官方尚未发布开源仓库，本文严格按论文干跑几何审计与两轮修补流程在同底座复现。",
-            "prismacoder_footnote": "PrismaCoder-9B 生成脚本普遍采用 class TeachingScene(Scene) 空基类 + 具体子类继承结构，原评测脚本正则仅匹配首个直接子类导致 371/400 误判未出片；现已改用 AST 具体场景选择重测中。",
+            "prismacoder_footnote": (
+                "初始评测中 PrismaCoder-9B 录得 2.75% 出片率，经核查系 PRISM 默认正则误选空基类 TeachingScene 所致；现已改用 AST 具体场景类选择完成全量 400 题重测（真实出片率 87.50%，Raw 合格率 17.25%，+Layout 合格率 49.00%）。"
+                if new_pc9b else
+                "PrismaCoder-9B 生成脚本普遍采用 class TeachingScene(Scene) 空基类 + 具体子类继承结构，原评测脚本正则仅匹配首个直接子类导致 371/400 误判未出片；现已改用 AST 具体场景选择重测中。"
+            ),
         },
     }
 

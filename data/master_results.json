@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "3.1",
   "exact_r0_tokens": {
     "base_prompt": 240.9,
     "base_completion": 1037.6,
@@ -27,7 +27,12 @@
     "gpu_ratio_vs_c2v": 4.85,
     "completed_top_venue_papers": 3,
     "running_top_venue_papers": 2,
-    "completed_oss_models": 4,
+    "completed_oss_models": 5,
+    "pc9b_done": true,
+    "running_items": [
+      "PIVOT",
+      "ManimAgent"
+    ],
     "sp_sig_wins_same_layout": 3,
     "joint_sig_wins_raw": 3,
     "blind_n": 24,
@@ -1496,22 +1501,22 @@
         "det_sgeom": 1.32
       },
       {
-        "label": "PrismaCoder-9B",
+        "label": "PrismaCoder-9B (AST 修复重测)",
         "venue": "arXiv 2026",
         "params": "9B",
-        "status": "reeval",
+        "status": "done",
         "is_ours": false,
-        "note": "修复重测中（旧评测脚本正则误命中空基类 TeachingScene，真出片待重测；原脚本审计 Exec=93.25%, 排版 SP raw=20.75% / +Layout=53.25%）",
-        "raw_ren": null,
+        "note": "初始 2.75% 为 PRISM 默认正则误选空基类 TeachingScene 所致，已改用 AST 具体场景类选择完成全量 400 题重测。",
+        "raw_ren": 87.5,
         "raw_sp": 20.75,
-        "raw_joint": null,
-        "det_ren": null,
+        "raw_joint": 17.25,
+        "det_ren": 87.5,
         "det_sp": 53.25,
-        "det_joint": null,
-        "det_ov": 15.25,
-        "det_utd": null,
-        "det_upadvc": null,
-        "det_sgeom": null
+        "det_joint": 49.0,
+        "det_ov": 36.25,
+        "det_utd": 0.1309,
+        "det_upadvc": 0.1147,
+        "det_sgeom": 6.92
       },
       {
         "label": "SenseNova-27B 原始基座",
@@ -1946,6 +1951,62 @@
         "sp_p": 0.000755890272456333,
         "sp_p_str": "0.0008",
         "sp_sig": true
+      },
+      {
+        "opponent": "PrismaCoder-9B (Raw)",
+        "n": 400,
+        "joint_win": 228,
+        "joint_tie_pass": 55,
+        "joint_tie_fail": 103,
+        "joint_loss": 14,
+        "joint_delta_pp": 53.5,
+        "joint_ci95": [
+          48.0,
+          59.0
+        ],
+        "joint_p": 5.566779908249391e-51,
+        "joint_p_str": "5.6e-51",
+        "joint_sig": true,
+        "sp_win": 261,
+        "sp_tie_pass": 75,
+        "sp_tie_fail": 56,
+        "sp_loss": 8,
+        "sp_delta_pp": 63.25,
+        "sp_ci95": [
+          58.25,
+          68.25
+        ],
+        "sp_p": 1.331190500331669e-66,
+        "sp_p_str": "1.3e-66",
+        "sp_sig": true
+      },
+      {
+        "opponent": "PrismaCoder-9B + 排版模块",
+        "n": 400,
+        "joint_win": 145,
+        "joint_tie_pass": 138,
+        "joint_tie_fail": 59,
+        "joint_loss": 58,
+        "joint_delta_pp": 21.75,
+        "joint_ci95": [
+          15.0,
+          28.25
+        ],
+        "joint_p": 8.782978551181747e-10,
+        "joint_p_str": "8.8e-10",
+        "joint_sig": true,
+        "sp_win": 152,
+        "sp_tie_pass": 184,
+        "sp_tie_fail": 35,
+        "sp_loss": 29,
+        "sp_delta_pp": 30.75,
+        "sp_ci95": [
+          25.0,
+          36.5
+        ],
+        "sp_p": 2.5195628210499668e-21,
+        "sp_p_str": "2.5e-21",
+        "sp_sig": true
       }
     ]
   },
@@ -2035,8 +2096,8 @@
       "github": "",
       "oss": "开源权重",
       "comparable": "开源代码模型对比",
-      "status": "修复重测中（表 8）",
-      "diff": "专训动画代码模型；脚本采用 TeachingScene 继承结构，正以 AST 场景选择重测真实出片率。"
+      "status": "已完测 (表 8/10, AST 修复重测)",
+      "diff": "专训动画代码模型；采用 TeachingScene 继承结构，AST 修复重测后真实出片率 87.50%，但无强化学习约束时内部元素重叠高（Raw 68.25% / +Layout 36.25%，合格率 49.00%）。"
     },
     {
       "name": "ALGOGEN",
@@ -2120,6 +2181,6 @@
     "cost_footnote": "Token 为 400 题实测均值（SenseNova-27B 分词器逐样本统计：输入 240.9 + 基座输出 1,037.6 = 1,278.5；Ours 输出 931.5 -> 总计 1,172.4），首轮 GPU 秒为按实测吞吐估算。",
     "blind_footnote": "当前 N=24 为 AI 独立视觉盲审（禁用训练期使用的 Qwen3.8-27B，匿名打乱四组视频顺序；尚未开展人工评测）；100 题扩样盲审正在补跑。",
     "sga_footnote": "SGA (EMNLP 2026 Findings) 官方尚未发布开源仓库，本文严格按论文干跑几何审计与两轮修补流程在同底座复现。",
-    "prismacoder_footnote": "PrismaCoder-9B 生成脚本普遍采用 class TeachingScene(Scene) 空基类 + 具体子类继承结构，原评测脚本正则仅匹配首个直接子类导致 371/400 误判未出片；现已改用 AST 具体场景选择重测中。"
+    "prismacoder_footnote": "初始评测中 PrismaCoder-9B 录得 2.75% 出片率，经核查系 PRISM 默认正则误选空基类 TeachingScene 所致；现已改用 AST 具体场景类选择完成全量 400 题重测（真实出片率 87.50%，Raw 合格率 17.25%，+Layout 合格率 49.00%）。"
   }
 }

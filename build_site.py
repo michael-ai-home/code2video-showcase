@@ -655,11 +655,15 @@ def build_tables_html():
               <td class="num">{cell_html(r["det_upadvc"], "f4", m8_pv.get(i))}</td>
               <td class="num">{fmt_num(r["det_sgeom"], "f2")}</td>
             </tr>""")
+    pc9b_takeaway = (
+        "PrismaCoder-9B 经 AST 具体场景类选择修复后真实出片率达 87.50%（350/400），但无强化学习空间约束时原生重叠率高达 68.25%（Raw 合格率 17.25%），加装相同排版模块后合格率升至 49.00%，仍显著落后 Ours-27B -21.75 pp（p=8.8e-10）与 Ours-14B -36.25 pp（p=2.1e-28）。"
+        if MASTER["kpis"].get("pc9b_done") else ""
+    )
     blocks.append(wrap_table(
         "table-8", 8, "开源代码与视觉代码模型横向对比（Raw 与 +Layout，PRISM-Fresh400，N=400）", "table08_oss_models.csv",
         ["开源模型", "出处", "参数量", "Raw 出片", "Raw 空间", "Raw 合格", "+Layout 出片", "+Layout 空间 ↑", "+Layout 合格 ↑", "uTD ↑", "uPADVC ↑", "实质图形数"],
         "".join(b8),
-        f"本文方法在两个参数尺度上均取得全面领先：Ours-14B 达到 85.25% 综合合格率与 0.2057 uPADVC，Ours-27B 达到 70.75% 与 0.1661 uPADVC。JanusCoder-14B +Layout 虽因极少绘制图形（实质图形 1.32 个、uPADVC 仅 0.0495）拿到 70.25% 合格率，但画面高度偏文字幻灯片；Qwen3-Coder-30B 出片率偏低（68.00%）。注：{esc(notes['prismacoder_footnote'])}",
+        f"本文方法在两个参数尺度上均取得显著优势：Ours-14B 达到 85.25% 综合合格率与 0.2057 uPADVC，Ours-27B 达到 70.75% 与 0.1661 uPADVC。{pc9b_takeaway}JanusCoder-14B +Layout 虽因极少绘制图形（实质图形 1.32 个、uPADVC 仅 0.0495）拿到 70.25% 合格率，但画面高度偏文字幻灯片；Qwen3-Coder-30B 出片率偏低（68.00%）。注：{esc(notes['prismacoder_footnote'])}",
     ))
 
     # --- Table 9 ---
@@ -1116,7 +1120,7 @@ footer {{ padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-ali
     <div class="kpi-card">
       <div class="kpi-val">{k["completed_top_venue_papers"]} 篇已完测 / {k["running_top_venue_papers"]} 篇补跑中</div>
       <div class="kpi-lbl">顶会基线与开源模型覆盖</div>
-      <div class="kpi-sub">已完测 TEA / SGA* / Code2Video + {k["completed_oss_models"]} 个开源模型（PIVOT、ManimAgent 与 PrismaCoder-9B 补跑中）；N={k["blind_n"]} AI 盲审独胜 {k["blind_ours_solo_wins"]} 题</div>
+      <div class="kpi-sub">已完测 TEA / SGA* / Code2Video + {k["completed_oss_models"]} 个开源模型{"（含 PrismaCoder-9B AST 修复重测）" if k.get("pc9b_done") else ""}{("；" + "、".join(k["running_items"]) + " 补跑中") if k.get("running_items") else ""}；N={k["blind_n"]} AI 盲审独胜 {k["blind_ours_solo_wins"]} 题</div>
     </div>
   </div>
 
@@ -1157,8 +1161,8 @@ footer {{ padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-ali
   <!-- Section C -->
   <div class="subsec" id="sec-c">
     <div class="subsec-bar">
-      <h3 class="subsec-h">Section C · 开源代码与视觉模型横向对比（3×2 同屏网格，均加装相同排版模块）</h3>
-      <span class="subsec-desc" style="margin:0">对比 JanusCoder-14B / Qwen3-Coder-30B / SenseNova-27B / PRISM-SFT-14B / Ours-27B / Ours-14B</span>
+      <h3 class="subsec-h">Section C · 开源代码与视觉模型横向对比（7 模型同屏对比，均加装相同排版模块）</h3>
+      <span class="subsec-desc" style="margin:0">对比 JanusCoder-14B / PrismaCoder-9B (AST 修复) / Qwen3-Coder-30B / SenseNova-27B / PRISM-SFT-14B / Ours-27B / Ours-14B</span>
     </div>
     <div class="theater" id="theater-c"></div>
   </div>
