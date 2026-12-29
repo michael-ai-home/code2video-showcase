@@ -1,0 +1,11 @@
+﻿Opponent,N,Joint_OursWin,Joint_TieBothPass,Joint_TieBothFail,Joint_OppWin,Joint_Delta_pp,Joint_McNemar_p,Joint_Sig05,SP_OursWin,SP_TieBothPass,SP_TieBothFail,SP_OppWin,SP_Delta_pp,SP_McNemar_p,SP_Sig05
+SenseNova-27B 原始基座 (Raw),400,211,72,96,21,47.5,1.2e-40,True,166,170,38,26,35.0,3.7e-26,True
+SenseNova-27B + 排版模块,400,136,147,82,35,25.25,2.9e-15,True,62,274,26,38,6.0,0.0210,True
+TEA R2 (Raw),400,188,95,86,31,39.25,1.3e-28,True,197,139,47,17,45.0,5.0e-40,True
+TEA R2 + 排版模块,400,81,202,57,60,5.25,0.0918,False,68,268,32,32,9.0,0.0004,True
+SGA R2 (Raw),400,150,133,62,55,23.75,2.3e-11,True,145,191,36,28,29.25,3.1e-20,True
+SGA R2 + 排版模块,400,89,194,49,68,5.25,0.1102,False,72,264,27,37,8.75,0.0010,True
+Code2Video R2 (Raw),400,164,119,72,45,29.75,4.3e-17,True,170,166,36,28,35.5,5.3e-26,True
+Code2Video R2 + 排版模块,400,83,200,44,73,2.5,0.4713,False,70,266,19,45,6.25,0.0248,True
+JanusCoder-14B + 排版模块,400,85,198,34,83,0.5,0.9385,False,72,264,10,54,4.5,0.1296,False
+Qwen3-Coder-30B + 排版模块,400,124,159,51,66,14.5,3.1e-05,True,84,252,19,45,9.75,0.0008,True

@@ -1,0 +1,10 @@
+﻿Method,Venue,Status,RawJoint_pct,LayoutJoint_pct,Uplift_pp,RealRen_pct,SpatialPass_pct,Overlap_pct,uTD,uPADVC,p_SP_vs_Ours,p_Joint_vs_Ours
+SenseNova-27B + 排版模块,底座 + 确定性排版,done,23.25,45.5,22.25,60.5,78.0,16.5,0.3219,0.0916,0.0210,2.9e-15
+TEA R2 + 排版模块,ACL 2025 Oral + 排版,done,31.5,65.5,34.0,87.75,75.0,21.5,0.4578,0.1657,0.0004,0.0918
+SGA R2 + 排版模块,EMNLP 2026 Findings* + 排版,done,47.0,65.5,18.5,87.5,75.25,21.5,0.4318,0.1604,0.0010,0.1102
+Code2Video R1 + 排版模块,ICML 2026 Main + 排版,done,38.75,68.25,29.5,87.75,77.75,20.5,0.4502,0.1518,—,—
+Code2Video R2 + 排版模块,ICML 2026 Main + 排版,done,41.0,68.25,27.25,87.75,77.75,20.0,0.4561,0.1579,0.0248,0.4713
+PIVOT + 排版模块,EMNLP 2026 Main + 排版,running,,,,,,,,,—,—
+ManimAgent + 排版模块,EMNLP 2026 Main + 排版,running,,,,,,,,,—,—
+Ours · 无视觉奖励对照,本文（零 VLM）,done,,66.5,,83.25,81.5,16.25,0.4766,0.1668,—,—
+Ours · 一次生成,本文完整方法,done,39.0,70.75,31.75,85.75,84.0,13.75,0.5176,0.1661,—,—

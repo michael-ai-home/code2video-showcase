@@ -1,0 +1,7 @@
+﻿Method,Venue,Status,LLM_Calls,VLM_Calls,Intermediate_Renders,Prompt_Tokens,Completion_Tokens,Total_Tokens_Exact,Token_Ratio_vs_Ours,GPU_Sec_EstR0,GPU_Ratio_vs_Ours,Raw_Joint_pct,Layout_Joint_pct,Layout_SP_pct
+Ours · 一次生成,本文完整方法,done,1.0,0.0,0.0,240.9,931.5,1172.4,1.0,18.0,1.0,39.0,70.75,84.0
+TEA (R2),ACL 2025 Oral,done,1.57,0.0,1.57,1523.1,1729.4,3252.5,2.77,32.4,1.8,31.5,65.5,75.0
+SGA (R2 论文复现),EMNLP 2026 Findings*,done,2.51,0.0,1.0,3601.9,2772.8,6374.7,5.44,54.4,3.02,47.0,65.5,75.25
+Code2Video (R2),ICML 2026 Main,done,3.22,2.0,3.22,9138.4,4291.5,13429.9,11.46,87.3,4.85,41.0,68.25,77.75
+PIVOT,EMNLP 2026 Main,running,,,,,,,,,,,,
+ManimAgent,EMNLP 2026 Main,running,,,,,,,,,,,,

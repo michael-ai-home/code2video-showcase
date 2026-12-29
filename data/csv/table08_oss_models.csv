@@ -1,0 +1,8 @@
+﻿Model,Venue,Params,Status,Raw_RealRen_pct,Raw_SP_pct,Raw_Joint_pct,Layout_RealRen_pct,Layout_SP_pct,Layout_Joint_pct,Layout_Overlap_pct,Layout_uTD,Layout_uPADVC,Layout_SubstantiveGeom,Note
+Qwen3-Coder-30B-A3B,开源代码大模型 (2025),30B (MoE),done,67.75,44.5,31.5,68.0,74.25,56.25,8.75,0.3525,0.0523,3.09,
+JanusCoder-14B,ICLR 2026 Poster,14B,done,84.75,47.0,39.0,84.75,79.5,70.25,14.25,0.5526,0.0495,1.32,"图形少 (sgeom=1.32, uPADVC=0.0495)，偏文字幻灯片"
+PrismaCoder-9B,arXiv 2026,9B,reeval,,20.75,,,53.25,,15.25,,,,"修复重测中（旧评测脚本正则误命中空基类 TeachingScene，真出片待重测；原脚本审计 Exec=93.25%, 排版 SP raw=20.75% / +Layout=53.25%）"
+SenseNova-27B 原始基座,商汤开源 (2026),27B,done,60.25,49.0,23.25,60.5,78.0,45.5,16.5,0.3219,0.0916,5.27,
+PRISM-SFT-14B 原始基座,监督微调基座 (2026),14B,done,90.0,50.5,43.25,90.0,85.75,77.75,12.75,0.5512,0.1671,2.85,
+Ours-27B · 一次生成,本文完整方法 (27B 底座),27B,done,85.75,51.0,39.0,85.75,84.0,70.75,13.75,0.5176,0.1661,4.15,
+Ours-14B · 一次生成,本文完整方法 (14B 底座),14B,done,95.0,53.5,,95.0,90.0,85.25,9.5,0.5857,0.2057,3.11,
