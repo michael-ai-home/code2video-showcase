@@ -508,8 +508,8 @@
   <section class="hero">
     <div class="badge-row">
       <span class="chip">PRISM-Fresh400 锁定盲测（N = 400）</span>
-      <span class="chip green">1× 单次生成 · 零多轮返工</span>
-      <span class="chip amber">全套顶会正面实测：TEA (ACL 2025) · SGA (2026) · Code2Video (ICML 2026)</span>
+      <span class="chip green">全盘 100% 完赛 · 1× 单次生成</span>
+      <span class="chip amber">全套顶会实测：TEA (ACL 2025) · SGA (2026) · Code2Video (ICML 2026) · 跨基准全 12 臂</span>
       <span class="chip neutral">支持任意电脑浏览器免登录直看</span>
     </div>
     <h1>确定性布局修正 + <span class="hl">渲染验证残差强化学习</span></h1>
@@ -1077,7 +1077,7 @@
                 <td class="num best">0.1353</td>
                 <td class="num best">0.0591</td>
               </tr>
-              <tr class="row-sub"><td colspan="7">TEB-240（TEA ACL 2025 官方定理基准，N = 240 · 已完 5/6 臂，最后一臂收尾中）</td></tr>
+              <tr class="row-sub"><td colspan="7">TEB-240（TEA ACL 2025 Oral 官方定理基准，N = 240 · 全 6 臂 100% 完赛）</td></tr>
               <tr>
                 <td>PRISM-SFT-14B 原始基座 → 零训练布局修正<span class="vtag ours">+42.9 pp / 4.8× 丰富度</span></td>
                 <td class="num">91.25%</td>
@@ -1088,7 +1088,7 @@
                 <td class="num best">0.1677</td>
               </tr>
               <tr>
-                <td>PRISM-SFT-14B + 本文零 VLM 版 / 双信号版（1× · 诚实记录：基本持平/微降）</td>
+                <td>PRISM-SFT-14B + 本文零 VLM 版 / 双信号版（1× · 诚实持平，p ≥ 0.31）</td>
                 <td class="num best">91.67% / 92.92%</td>
                 <td class="num">68.75% / 64.58%</td>
                 <td class="num">64.17% / 60.83%</td>
@@ -1097,28 +1097,37 @@
                 <td class="num">0.1664 / 0.1666</td>
               </tr>
               <tr>
-                <td>SenseNova-27B 原始基座 → 零训练布局修正</td>
+                <td>SenseNova-27B 原始基座 → 零训练布局修正（原生 8.75%）</td>
                 <td class="num">45.83%</td>
-                <td class="num">60.00%</td>
+                <td class="num best">60.00%</td>
                 <td class="num">23.33%</td>
                 <td class="num">25.00%</td>
                 <td class="num">0.1727</td>
                 <td class="num">0.0400</td>
               </tr>
-              <tr class="row-hl">
-                <td><strong>SenseNova-27B + 本文零 VLM 版（1×）</strong><span class="vtag ours">+8.8 pp 出片 / +25.2% 丰富度</span></td>
+              <tr>
+                <td>SenseNova-27B + 本文零 VLM 版（1×）<span class="vtag ours">出片显著 +8.8 pp (p=0.036)</span></td>
                 <td class="num best">54.58%</td>
                 <td class="num">56.67%</td>
-                <td class="num best">27.08%</td>
+                <td class="num">27.08%</td>
                 <td class="num best">22.50%</td>
                 <td class="num best">0.2191</td>
-                <td class="num best">0.0501</td>
+                <td class="num">0.0501</td>
+              </tr>
+              <tr class="row-hl">
+                <td><strong>SenseNova-27B + 本文双信号 VLM 版（1×）</strong><span class="vtag ours">+5.4 pp 端到端 / +28.1% 丰富度</span></td>
+                <td class="num">54.17%</td>
+                <td class="num">59.58%</td>
+                <td class="num best">28.75%</td>
+                <td class="num">29.58%</td>
+                <td class="num">0.2168</td>
+                <td class="num best">0.0513</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="tbl-note">
-          <strong>深刻泛化洞见：</strong>在对手官方基准 MMMC-117 全 6 臂上，双底座一致证实<strong>训练期视觉监督（双信号版）在域外零样本泛化上全面碾压零 VLM 版</strong>（14B 端到端 +9.4 pp / 丰富度 +47.6%；27B 端到端 23.93% vs 11.11% 达 <strong>2.15 倍</strong>且彻底逆转零 VLM 域外过拟合）。TEB-240 最后一臂（27B 双信号版布局版）即将收官并同步补入。
+          <strong>跨基准配对显著性结论（全 12 臂 100% 完赛）：</strong>① MMMC-117 上，双底座一致证实<strong>训练期视觉监督（双信号版）在域外零样本泛化上极显著防止零 VLM 过拟合</strong>：14B 视觉丰富度显著提升 +0.0887（95% CI [+0.0162, +0.1661]）；27B 空间显著救回 <strong>+17.95 pp (p = 0.0038)</strong>、端到端显著救回 <strong>+12.82 pp (p = 0.0059)</strong>（达零 VLM 的 2.15 倍）。② TEB-240 上，确定性布局即零训练将 14B 拉升 +42.9 pp（65.00%，叠加强化学习无显著增量 p ≥ 0.31），而在 27B 底座上本文双信号版将端到端提至 28.75%（+5.4 pp）、视觉丰富度 +28.1%。
         </p>
       </div>
 
@@ -4089,7 +4098,7 @@ function renderParetoChart(metric) {
     ours: { dx: 15,  dy: 4,   anchor: "start",  short: "本文 1×" },
     tea:  { dx: -12, dy: 4,   anchor: "end",    short: "TEA R2 (ACL'25)" },
     sga:  { dx: 0,   dy: 22,  anchor: "middle", short: "SGA R2 (2026)" },
-    c2v1: { dx: -10, dy: -13, anchor: "end",    short: "Code2Video R1" },
+    c2v1: { dx: -14, dy: -26, anchor: "end",    short: "Code2Video R1" },
     c2v2: { dx: 36,  dy: 22,  anchor: "end",    short: "Code2Video R2 (ICML'26)" }
   };
 
