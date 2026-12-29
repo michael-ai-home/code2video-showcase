@@ -344,8 +344,8 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
     </div>
     <div class="kpi-card">
       <div class="kpi-val">38/100 盲审独胜</div>
-      <div class="kpi-lbl">分层盲审与顶会基线覆盖（4 篇顶会出数）</div>
-      <div class="kpi-sub">N=100 盲审独胜 38 题（27 题实图，超三家多轮基线之和 27 题）；已完测 3 篇顶会 + 5 开源模型；ManimAgent (EMNLP 2026) N=100 分层已出数；PIVOT 续跑中</div>
+      <div class="kpi-lbl">分层盲审与顶会基线覆盖（5 篇顶会出数）</div>
+      <div class="kpi-sub">N=100 盲审独胜 38 题（27 题实图，超三家多轮基线之和 27 题）；已完测 3 篇顶会 + 5 开源模型；PIVOT (EMNLP 2026) N=99、ManimAgent (EMNLP 2026) N=100 分层已出数</div>
     </div>
   </div>
 
@@ -502,7 +502,18 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
               <td class="num">0.2979</td>
               <td class="num">0.0846</td>
               <td class="num">6.42</td>
-            </tr><tr class="row-running"><td>PIVOT</td><td>EMNLP 2026 Main</td><td>多镜头故事板 + 试渲染修补</td><td colspan="8" class="td-running">运行中（今晚补跑）</td></tr><tr>
+            </tr><tr>
+              <td>PIVOT (N=99 分层评测，余量续跑中) <span class="fn-mark" title="同批分层 N=99 (50 EN + 49 ZH) 599/599 镜头严格审计与成片已完（全盘生成已完 224/400 题，余量及长视频 RapidOCR 后台续跑中）">*</span></td>
+              <td>EMNLP 2026 Main</td><td>多镜头故事板 + 试渲染修补</td>
+              <td class="num">40.40%</td>
+              <td class="num">0.00%</td>
+              <td class="num">0.00%</td>
+              <td class="num">96.97%</td>
+              <td class="num">93.94%</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+            </tr><tr>
               <td>ManimAgent (N=100 分层评测，余量续跑中) <span class="fn-mark" title="同批分层 N=100 严格配对（全盘已完 168/400 题，余量续跑中）">*</span></td>
               <td>EMNLP 2026 Main</td><td>多智能体 + VLM + 冻结记忆库</td>
               <td class="num">81.00%</td>
@@ -550,45 +561,48 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
     </table>
   </div>
   <p class="table-takeaway"><strong>核心结论：</strong>在统一 27B 底座上，Ours · 一次生成以 70.75% 综合合格率（283/400）与 84.00% 空间通过率大幅领先原生多轮基线（较基座 +47.50 pp，较最强原生基线 SGA +23.75 pp，p &lt; 10⁻¹⁰），且无需任何推理期试渲染。*注：SGA (EMNLP 2026 Findings) 官方尚未发布开源仓库，本文严格按论文干跑几何审计与两轮修补流程在同底座复现。</p>
-  <div class="chart-card"><svg class="pub-svg" viewBox="0 0 840 352" role="img" aria-label="表 1 主实验综合合格率柱状图">
+  <div class="chart-card"><svg class="pub-svg" viewBox="0 0 840 384" role="img" aria-label="表 1 主实验综合合格率柱状图">
 <text x="250" y="16" class="svg-title">PRISM-Fresh400 综合合格率 (Joint = 出片 ∧ 排版通过, 同 27B 底座)</text>
-<line x1="250.0" y1="28" x2="250.0" y2="326" stroke="#e2e8f0" stroke-width="1"/>
-<text x="250.0" y="342" text-anchor="middle" class="svg-tick">0%</text>
-<line x1="375.5" y1="28" x2="375.5" y2="326" stroke="#e2e8f0" stroke-width="1"/>
-<text x="375.5" y="342" text-anchor="middle" class="svg-tick">20%</text>
-<line x1="501.0" y1="28" x2="501.0" y2="326" stroke="#e2e8f0" stroke-width="1"/>
-<text x="501.0" y="342" text-anchor="middle" class="svg-tick">40%</text>
-<line x1="626.5" y1="28" x2="626.5" y2="326" stroke="#e2e8f0" stroke-width="1"/>
-<text x="626.5" y="342" text-anchor="middle" class="svg-tick">60%</text>
-<line x1="752.0" y1="28" x2="752.0" y2="326" stroke="#e2e8f0" stroke-width="1"/>
-<text x="752.0" y="342" text-anchor="middle" class="svg-tick">80%</text>
-<text x="240" y="49" text-anchor="end" class="svg-lbl">ManimAgent (N=100 分层)</text>
-<rect x="250" y="34" width="119.2" height="20" rx="3" fill="#0e7490"/>
-<text x="375.2" y="49" class="svg-lbl">19.00%</text>
-<text x="240" y="81" text-anchor="end" class="svg-lbl">SenseNova-27B 原始基座</text>
-<rect x="250" y="66" width="145.9" height="20" rx="3" fill="#64748b"/>
-<text x="401.9" y="81" class="svg-lbl">23.25%</text>
-<text x="240" y="113" text-anchor="end" class="svg-lbl">TEA (TheoremExplainAgent)</text>
-<rect x="250" y="98" width="197.7" height="20" rx="3" fill="#64748b"/>
-<text x="453.7" y="113" class="svg-lbl">31.50%</text>
-<text x="240" y="145" text-anchor="end" class="svg-lbl">Code2Video (第 1 轮)</text>
-<rect x="250" y="130" width="243.2" height="20" rx="3" fill="#64748b"/>
-<text x="499.2" y="145" class="svg-lbl">38.75%</text>
-<text x="240" y="177" text-anchor="end" class="svg-lbl">Code2Video (第 2 轮)</text>
-<rect x="250" y="162" width="257.3" height="20" rx="3" fill="#64748b"/>
-<text x="513.3" y="177" class="svg-lbl">41.00%</text>
-<text x="240" y="209" text-anchor="end" class="svg-lbl">Ours · 仅加排版（零训练）</text>
-<rect x="250" y="194" width="285.5" height="20" rx="3" fill="#1d4ed8"/>
-<text x="541.5" y="209" class="svg-lbl">45.50%</text>
-<text x="240" y="241" text-anchor="end" class="svg-lbl">SGA (论文复现)</text>
-<rect x="250" y="226" width="294.9" height="20" rx="3" fill="#64748b"/>
-<text x="550.9" y="241" class="svg-lbl">47.00%</text>
-<text x="240" y="273" text-anchor="end" class="svg-lbl">Ours · 无视觉奖励对照</text>
-<rect x="250" y="258" width="417.3" height="20" rx="3" fill="#1d4ed8"/>
-<text x="673.3" y="273" class="svg-lbl">66.50%</text>
-<text x="240" y="305" text-anchor="end" class="svg-lbl-bold">Ours · 一次生成</text>
-<rect x="250" y="290" width="444.0" height="20" rx="3" fill="#047857"/>
-<text x="700.0" y="305" class="svg-lbl-bold">70.75%</text>
+<line x1="250.0" y1="28" x2="250.0" y2="358" stroke="#e2e8f0" stroke-width="1"/>
+<text x="250.0" y="374" text-anchor="middle" class="svg-tick">0%</text>
+<line x1="375.5" y1="28" x2="375.5" y2="358" stroke="#e2e8f0" stroke-width="1"/>
+<text x="375.5" y="374" text-anchor="middle" class="svg-tick">20%</text>
+<line x1="501.0" y1="28" x2="501.0" y2="358" stroke="#e2e8f0" stroke-width="1"/>
+<text x="501.0" y="374" text-anchor="middle" class="svg-tick">40%</text>
+<line x1="626.5" y1="28" x2="626.5" y2="358" stroke="#e2e8f0" stroke-width="1"/>
+<text x="626.5" y="374" text-anchor="middle" class="svg-tick">60%</text>
+<line x1="752.0" y1="28" x2="752.0" y2="358" stroke="#e2e8f0" stroke-width="1"/>
+<text x="752.0" y="374" text-anchor="middle" class="svg-tick">80%</text>
+<text x="240" y="49" text-anchor="end" class="svg-lbl">PIVOT (N=99 分层)</text>
+<rect x="250" y="34" width="0.0" height="20" rx="3" fill="#0e7490"/>
+<text x="256.0" y="49" class="svg-lbl">0.00%</text>
+<text x="240" y="81" text-anchor="end" class="svg-lbl">ManimAgent (N=100 分层)</text>
+<rect x="250" y="66" width="119.2" height="20" rx="3" fill="#0e7490"/>
+<text x="375.2" y="81" class="svg-lbl">19.00%</text>
+<text x="240" y="113" text-anchor="end" class="svg-lbl">SenseNova-27B 原始基座</text>
+<rect x="250" y="98" width="145.9" height="20" rx="3" fill="#64748b"/>
+<text x="401.9" y="113" class="svg-lbl">23.25%</text>
+<text x="240" y="145" text-anchor="end" class="svg-lbl">TEA (TheoremExplainAgent)</text>
+<rect x="250" y="130" width="197.7" height="20" rx="3" fill="#64748b"/>
+<text x="453.7" y="145" class="svg-lbl">31.50%</text>
+<text x="240" y="177" text-anchor="end" class="svg-lbl">Code2Video (第 1 轮)</text>
+<rect x="250" y="162" width="243.2" height="20" rx="3" fill="#64748b"/>
+<text x="499.2" y="177" class="svg-lbl">38.75%</text>
+<text x="240" y="209" text-anchor="end" class="svg-lbl">Code2Video (第 2 轮)</text>
+<rect x="250" y="194" width="257.3" height="20" rx="3" fill="#64748b"/>
+<text x="513.3" y="209" class="svg-lbl">41.00%</text>
+<text x="240" y="241" text-anchor="end" class="svg-lbl">Ours · 仅加排版（零训练）</text>
+<rect x="250" y="226" width="285.5" height="20" rx="3" fill="#1d4ed8"/>
+<text x="541.5" y="241" class="svg-lbl">45.50%</text>
+<text x="240" y="273" text-anchor="end" class="svg-lbl">SGA (论文复现)</text>
+<rect x="250" y="258" width="294.9" height="20" rx="3" fill="#64748b"/>
+<text x="550.9" y="273" class="svg-lbl">47.00%</text>
+<text x="240" y="305" text-anchor="end" class="svg-lbl">Ours · 无视觉奖励对照</text>
+<rect x="250" y="290" width="417.3" height="20" rx="3" fill="#1d4ed8"/>
+<text x="673.3" y="305" class="svg-lbl">66.50%</text>
+<text x="240" y="337" text-anchor="end" class="svg-lbl-bold">Ours · 一次生成</text>
+<rect x="250" y="322" width="444.0" height="20" rx="3" fill="#047857"/>
+<text x="700.0" y="337" class="svg-lbl-bold">70.75%</text>
 </svg></div>
 </div>
 
@@ -661,7 +675,19 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
               <td class="num">0.1579</td>
               <td class="num">0.0248</td>
               <td class="num">0.4713</td>
-            </tr><tr class="row-running"><td>PIVOT + 排版模块</td><td>EMNLP 2026 Main + 排版</td><td colspan="10" class="td-running">运行中（今晚补跑）</td></tr><tr>
+            </tr><tr>
+              <td>PIVOT + 排版模块 (N=99 分层评测，余量续跑中)</td><td>EMNLP 2026 Main + 排版</td>
+              <td class="num">0.00%</td>
+              <td class="num">2.02%</td>
+              <td class="num">+2.02 pp</td>
+              <td class="num">39.39%</td>
+              <td class="num">5.05%</td>
+              <td class="num">92.93%</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">2.6e-22</td>
+              <td class="num">1.1e-22</td>
+            </tr><tr>
               <td>ManimAgent + 排版模块 (N=100 分层评测，余量续跑中)</td><td>EMNLP 2026 Main + 排版</td>
               <td class="num">19.00%</td>
               <td class="num">40.00%</td>
@@ -701,18 +727,18 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
     </table>
   </div>
   <p class="table-takeaway"><strong>核心结论：</strong>即便将本文确定性排版模块作为通用组件加装到全部对手，所有多轮方法均获得 +18.5 至 +34.0 pp 提升（验证该模块通用价值）；在完全公平的 +Layout 条件下，Ours · 一次生成仍在空间通过率上显著领先全部 3 篇已完测顶会方法（84.00% vs 75.00%–77.75%，均 p &lt; 0.025），重叠率压至最低（13.75%），且综合合格率（70.75%）与 uTD（0.5176）均居首位（注：与 Code2Video R2 +Layout 的 +2.50 pp Joint 差距在 N=400 上未达显著性 p=0.4713，但推理总 Token 节省 11.46×）。</p>
-  <div class="chart-card"><svg class="pub-svg" viewBox="0 0 840 336" role="img" aria-label="表 2 原生输出与加装排版模块对比图">
+  <div class="chart-card"><svg class="pub-svg" viewBox="0 0 840 374" role="img" aria-label="表 2 原生输出与加装排版模块对比图">
 <text x="240" y="16" class="svg-title">相同排版模块 (+Layout) 前后综合合格率变化（空心点：原生输出 → 实心点：+Layout）</text>
-<line x1="240.0" y1="34" x2="240.0" y2="310" stroke="#e2e8f0" stroke-width="1"/>
-<text x="240.0" y="326" text-anchor="middle" class="svg-tick">0%</text>
-<line x1="363.8" y1="34" x2="363.8" y2="310" stroke="#e2e8f0" stroke-width="1"/>
-<text x="363.8" y="326" text-anchor="middle" class="svg-tick">20%</text>
-<line x1="487.5" y1="34" x2="487.5" y2="310" stroke="#e2e8f0" stroke-width="1"/>
-<text x="487.5" y="326" text-anchor="middle" class="svg-tick">40%</text>
-<line x1="611.2" y1="34" x2="611.2" y2="310" stroke="#e2e8f0" stroke-width="1"/>
-<text x="611.2" y="326" text-anchor="middle" class="svg-tick">60%</text>
-<line x1="735.0" y1="34" x2="735.0" y2="310" stroke="#e2e8f0" stroke-width="1"/>
-<text x="735.0" y="326" text-anchor="middle" class="svg-tick">80%</text>
+<line x1="240.0" y1="34" x2="240.0" y2="348" stroke="#e2e8f0" stroke-width="1"/>
+<text x="240.0" y="364" text-anchor="middle" class="svg-tick">0%</text>
+<line x1="363.8" y1="34" x2="363.8" y2="348" stroke="#e2e8f0" stroke-width="1"/>
+<text x="363.8" y="364" text-anchor="middle" class="svg-tick">20%</text>
+<line x1="487.5" y1="34" x2="487.5" y2="348" stroke="#e2e8f0" stroke-width="1"/>
+<text x="487.5" y="364" text-anchor="middle" class="svg-tick">40%</text>
+<line x1="611.2" y1="34" x2="611.2" y2="348" stroke="#e2e8f0" stroke-width="1"/>
+<text x="611.2" y="364" text-anchor="middle" class="svg-tick">60%</text>
+<line x1="735.0" y1="34" x2="735.0" y2="348" stroke="#e2e8f0" stroke-width="1"/>
+<text x="735.0" y="364" text-anchor="middle" class="svg-tick">80%</text>
 <text x="230" y="56" text-anchor="end" class="svg-lbl">SenseNova-27B +排版</text>
 <line x1="383.9" y1="52" x2="521.5" y2="52" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/>
 <circle cx="383.9" cy="52" r="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
@@ -743,18 +769,24 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
 <circle cx="662.3" cy="204" r="5.5" fill="#1d4ed8"/>
 <text x="493.7" y="195" text-anchor="middle" class="svg-small">41.0%</text>
 <text x="672.3" y="208" class="svg-lbl">68.25% (+27.2pp)</text>
-<text x="230" y="246" text-anchor="end" class="svg-lbl">ManimAgent +排版 (N=100 分层)</text>
-<line x1="357.6" y1="242" x2="487.5" y2="242" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/>
-<circle cx="357.6" cy="242" r="5" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
-<circle cx="487.5" cy="242" r="5.5" fill="#0e7490"/>
-<text x="357.6" y="233" text-anchor="middle" class="svg-small">19.0%</text>
-<text x="497.5" y="246" class="svg-lbl">40.00% (+21.0pp)</text>
-<text x="230" y="284" text-anchor="end" class="svg-lbl-bold">Ours · 一次生成</text>
-<line x1="481.3" y1="280" x2="677.8" y2="280" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
-<circle cx="481.3" cy="280" r="5" fill="#ffffff" stroke="#047857" stroke-width="2"/>
-<circle cx="677.8" cy="280" r="5.5" fill="#047857"/>
-<text x="481.3" y="271" text-anchor="middle" class="svg-small">39.0%</text>
-<text x="687.8" y="284" class="svg-lbl-bold">70.75% (+31.8pp)</text>
+<text x="230" y="246" text-anchor="end" class="svg-lbl">PIVOT +排版 (N=99 分层)</text>
+<line x1="240.0" y1="242" x2="252.5" y2="242" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/>
+<circle cx="240.0" cy="242" r="5" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
+<circle cx="252.5" cy="242" r="5.5" fill="#0e7490"/>
+<text x="240.0" y="233" text-anchor="middle" class="svg-small">0.0%</text>
+<text x="262.5" y="246" class="svg-lbl">2.02% (+2.0pp)</text>
+<text x="230" y="284" text-anchor="end" class="svg-lbl">ManimAgent +排版 (N=100 分层)</text>
+<line x1="357.6" y1="280" x2="487.5" y2="280" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/>
+<circle cx="357.6" cy="280" r="5" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
+<circle cx="487.5" cy="280" r="5.5" fill="#0e7490"/>
+<text x="357.6" y="271" text-anchor="middle" class="svg-small">19.0%</text>
+<text x="497.5" y="284" class="svg-lbl">40.00% (+21.0pp)</text>
+<text x="230" y="322" text-anchor="end" class="svg-lbl-bold">Ours · 一次生成</text>
+<line x1="481.3" y1="318" x2="677.8" y2="318" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
+<circle cx="481.3" cy="318" r="5" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<circle cx="677.8" cy="318" r="5.5" fill="#047857"/>
+<text x="481.3" y="309" text-anchor="middle" class="svg-small">39.0%</text>
+<text x="687.8" y="322" class="svg-lbl-bold">70.75% (+31.8pp)</text>
 </svg></div>
 </div>
 
@@ -1171,7 +1203,19 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
               <td class="num">87.3s</td>
               <td class="num"><u>41.00%</u></td>
               <td class="num"><u>68.25%</u></td>
-            </tr><tr class="row-running"><td>PIVOT</td><td>EMNLP 2026 Main</td><td colspan="10" class="td-running">运行中（今晚补跑）</td></tr><tr>
+            </tr><tr>
+              <td>PIVOT (N=99 分层评测，余量续跑中)</td><td>EMNLP 2026 Main</td>
+              <td class="num">19.54</td>
+              <td class="num">0.00</td>
+              <td class="num">9.42</td>
+              <td class="num">38,152.9</td>
+              <td class="num">30,610.5</td>
+              <td class="num">68,763.4</td>
+              <td class="num">58.65×</td>
+              <td class="num">931.2s</td>
+              <td class="num">0.00%</td>
+              <td class="num">2.02%</td>
+            </tr><tr>
               <td>ManimAgent (N=100 分层评测，余量续跑中)</td><td>EMNLP 2026 Main</td>
               <td class="num">7.05</td>
               <td class="num">4.58</td>
@@ -1190,63 +1234,73 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
   <div class="chart-card"><svg class="pub-svg" viewBox="0 0 860 365" role="img" aria-label="表 5 推理 Token 开销与综合合格率帕累托前沿">
 <text x="68" y="20" class="svg-title">单题实测总 Token（对数坐标）vs 综合合格率（圆点：+Layout；菱形：原生输出）</text>
 <line x1="68" y1="317.0" x2="818" y2="317.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="58" y="321.0" text-anchor="end" class="svg-tick">10%</text>
-<line x1="68" y1="278.8" x2="818" y2="278.8" stroke="#e2e8f0" stroke-width="1"/>
-<text x="58" y="282.8" text-anchor="end" class="svg-tick">20%</text>
-<line x1="68" y1="240.6" x2="818" y2="240.6" stroke="#e2e8f0" stroke-width="1"/>
-<text x="58" y="244.6" text-anchor="end" class="svg-tick">30%</text>
-<line x1="68" y1="202.4" x2="818" y2="202.4" stroke="#e2e8f0" stroke-width="1"/>
-<text x="58" y="206.4" text-anchor="end" class="svg-tick">40%</text>
-<line x1="68" y1="164.2" x2="818" y2="164.2" stroke="#e2e8f0" stroke-width="1"/>
-<text x="58" y="168.2" text-anchor="end" class="svg-tick">50%</text>
-<line x1="68" y1="126.0" x2="818" y2="126.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="58" y="130.0" text-anchor="end" class="svg-tick">60%</text>
-<line x1="68" y1="87.8" x2="818" y2="87.8" stroke="#e2e8f0" stroke-width="1"/>
-<text x="58" y="91.8" text-anchor="end" class="svg-tick">70%</text>
-<line x1="68" y1="49.6" x2="818" y2="49.6" stroke="#e2e8f0" stroke-width="1"/>
-<text x="58" y="53.6" text-anchor="end" class="svg-tick">80%</text>
-<line x1="107.2" y1="42" x2="107.2" y2="317" stroke="#e2e8f0" stroke-width="1"/>
-<text x="107.2" y="335" text-anchor="middle" class="svg-tick">1,000</text>
-<line x1="229.1" y1="42" x2="229.1" y2="317" stroke="#e2e8f0" stroke-width="1"/>
-<text x="229.1" y="335" text-anchor="middle" class="svg-tick">2,000</text>
-<line x1="351.0" y1="42" x2="351.0" y2="317" stroke="#e2e8f0" stroke-width="1"/>
-<text x="351.0" y="335" text-anchor="middle" class="svg-tick">4,000</text>
-<line x1="472.9" y1="42" x2="472.9" y2="317" stroke="#e2e8f0" stroke-width="1"/>
-<text x="472.9" y="335" text-anchor="middle" class="svg-tick">8,000</text>
-<line x1="583.5" y1="42" x2="583.5" y2="317" stroke="#e2e8f0" stroke-width="1"/>
-<text x="583.5" y="335" text-anchor="middle" class="svg-tick">15,000</text>
-<line x1="705.4" y1="42" x2="705.4" y2="317" stroke="#e2e8f0" stroke-width="1"/>
-<text x="705.4" y="335" text-anchor="middle" class="svg-tick">30,000</text>
+<text x="58" y="321.0" text-anchor="end" class="svg-tick">0%</text>
+<line x1="68" y1="283.5" x2="818" y2="283.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58" y="287.5" text-anchor="end" class="svg-tick">10%</text>
+<line x1="68" y1="249.9" x2="818" y2="249.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58" y="253.9" text-anchor="end" class="svg-tick">20%</text>
+<line x1="68" y1="216.4" x2="818" y2="216.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58" y="220.4" text-anchor="end" class="svg-tick">30%</text>
+<line x1="68" y1="182.9" x2="818" y2="182.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58" y="186.9" text-anchor="end" class="svg-tick">40%</text>
+<line x1="68" y1="149.3" x2="818" y2="149.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58" y="153.3" text-anchor="end" class="svg-tick">50%</text>
+<line x1="68" y1="115.8" x2="818" y2="115.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58" y="119.8" text-anchor="end" class="svg-tick">60%</text>
+<line x1="68" y1="82.2" x2="818" y2="82.2" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58" y="86.2" text-anchor="end" class="svg-tick">70%</text>
+<line x1="68" y1="48.7" x2="818" y2="48.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58" y="52.7" text-anchor="end" class="svg-tick">80%</text>
+<line x1="101.8" y1="42" x2="101.8" y2="317" stroke="#e2e8f0" stroke-width="1"/>
+<text x="101.8" y="335" text-anchor="middle" class="svg-tick">1,000</text>
+<line x1="206.7" y1="42" x2="206.7" y2="317" stroke="#e2e8f0" stroke-width="1"/>
+<text x="206.7" y="335" text-anchor="middle" class="svg-tick">2,000</text>
+<line x1="311.6" y1="42" x2="311.6" y2="317" stroke="#e2e8f0" stroke-width="1"/>
+<text x="311.6" y="335" text-anchor="middle" class="svg-tick">4,000</text>
+<line x1="416.6" y1="42" x2="416.6" y2="317" stroke="#e2e8f0" stroke-width="1"/>
+<text x="416.6" y="335" text-anchor="middle" class="svg-tick">8,000</text>
+<line x1="511.7" y1="42" x2="511.7" y2="317" stroke="#e2e8f0" stroke-width="1"/>
+<text x="511.7" y="335" text-anchor="middle" class="svg-tick">15,000</text>
+<line x1="616.6" y1="42" x2="616.6" y2="317" stroke="#e2e8f0" stroke-width="1"/>
+<text x="616.6" y="335" text-anchor="middle" class="svg-tick">30,000</text>
+<line x1="721.6" y1="42" x2="721.6" y2="317" stroke="#e2e8f0" stroke-width="1"/>
+<text x="721.6" y="335" text-anchor="middle" class="svg-tick">60,000</text>
 <text x="443.0" y="357" text-anchor="middle" class="svg-axis">单题平均总 Token 数（实测均值，对数刻度，越靠左越省）</text>
 <text x="16" y="179.5" text-anchor="middle" transform="rotate(-90 16 179.5)" class="svg-axis">综合合格率 Joint (%)</text>
-<rect x="68" y="42" width="87.2" height="57.0" fill="#ecfdf5" opacity="0.55"/>
-<circle cx="135.2" cy="85.0" r="8" fill="#047857" stroke="#ffffff" stroke-width="2"/>
-<line x1="314.7" y1="234.9" x2="314.7" y2="105.0" stroke="#b45309" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
-<polygon points="314.7,228.9 320.7,234.9 314.7,240.9 308.7,234.9" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
-<circle cx="314.7" cy="105.0" r="6.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
-<line x1="433.0" y1="175.7" x2="433.0" y2="105.0" stroke="#7c3aed" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
-<polygon points="433.0,169.7 439.0,175.7 433.0,181.7 427.0,175.7" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
-<circle cx="433.0" cy="105.0" r="6.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
-<line x1="564.0" y1="198.6" x2="564.0" y2="94.5" stroke="#1d4ed8" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
-<polygon points="564.0,192.6 570.0,198.6 564.0,204.6 558.0,198.6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
-<circle cx="564.0" cy="94.5" r="6.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
-<line x1="729.9" y1="282.6" x2="729.9" y2="202.4" stroke="#be185d" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
-<polygon points="729.9,276.6 735.9,282.6 729.9,288.6 723.9,282.6" fill="#ffffff" stroke="#be185d" stroke-width="2"/>
-<circle cx="729.9" cy="202.4" r="6.5" fill="#be185d" stroke="#ffffff" stroke-width="2"/>
-<text x="147.2" y="65.0" text-anchor="start" class="svg-lbl-bold svg-halo" style="fill:#047857">Ours · 一次生成</text>
-<text x="147.2" y="79.0" text-anchor="start" class="svg-small svg-halo">70.75% · 1,172 tok (1.00×)</text>
-<text x="304.7" y="238.9" text-anchor="end" class="svg-small svg-halo" style="fill:#b45309">TEA 原生 31.5%</text>
-<text x="302.7" y="117.0" text-anchor="end" class="svg-lbl svg-halo" style="fill:#b45309">TEA (R2) +排版</text>
-<text x="302.7" y="131.0" text-anchor="end" class="svg-small svg-halo">65.50% · 3,252 tok (2.77×)</text>
-<text x="423.0" y="179.7" text-anchor="end" class="svg-small svg-halo" style="fill:#7c3aed">SGA 原生 47.0%</text>
-<text x="425.0" y="79.0" text-anchor="middle" class="svg-lbl svg-halo" style="fill:#7c3aed">SGA (R2 论文复现) +排版</text>
-<text x="425.0" y="93.0" text-anchor="middle" class="svg-small svg-halo">65.50% · 6,375 tok (5.44×)</text>
-<text x="554.0" y="202.6" text-anchor="end" class="svg-small svg-halo" style="fill:#1d4ed8">Code2Video 原生 41.0%</text>
-<text x="578.0" y="80.5" text-anchor="start" class="svg-lbl svg-halo" style="fill:#1d4ed8">Code2Video (R2) +排版</text>
-<text x="578.0" y="94.5" text-anchor="start" class="svg-small svg-halo">68.25% · 13,430 tok (11.46×)</text>
-<text x="719.9" y="286.6" text-anchor="end" class="svg-small svg-halo" style="fill:#be185d">ManimAgent 原生 19.0%</text>
-<text x="729.9" y="176.4" text-anchor="middle" class="svg-lbl svg-halo" style="fill:#be185d">ManimAgent (N=100 分层) +排版</text>
-<text x="729.9" y="190.4" text-anchor="middle" class="svg-small svg-halo">40.00% · 34,497 tok (29.42×)</text>
+<rect x="68" y="42" width="77.9" height="51.7" fill="#ecfdf5" opacity="0.55"/>
+<circle cx="125.9" cy="79.7" r="8" fill="#047857" stroke="#ffffff" stroke-width="2"/>
+<line x1="280.3" y1="211.4" x2="280.3" y2="97.3" stroke="#b45309" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
+<polygon points="280.3,205.4 286.3,211.4 280.3,217.4 274.3,211.4" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+<circle cx="280.3" cy="97.3" r="6.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<line x1="382.2" y1="159.4" x2="382.2" y2="97.3" stroke="#7c3aed" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
+<polygon points="382.2,153.4 388.2,159.4 382.2,165.4 376.2,159.4" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="382.2" cy="97.3" r="6.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<line x1="495.0" y1="179.5" x2="495.0" y2="88.1" stroke="#1d4ed8" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
+<polygon points="495.0,173.5 501.0,179.5 495.0,185.5 489.0,179.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="495.0" cy="88.1" r="6.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<line x1="742.2" y1="317.0" x2="742.2" y2="310.2" stroke="#0e7490" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
+<polygon points="742.2,311.0 748.2,317.0 742.2,323.0 736.2,317.0" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
+<circle cx="742.2" cy="310.2" r="6.5" fill="#0e7490" stroke="#ffffff" stroke-width="2"/>
+<line x1="637.8" y1="253.3" x2="637.8" y2="182.9" stroke="#be185d" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>
+<polygon points="637.8,247.3 643.8,253.3 637.8,259.3 631.8,253.3" fill="#ffffff" stroke="#be185d" stroke-width="2"/>
+<circle cx="637.8" cy="182.9" r="6.5" fill="#be185d" stroke="#ffffff" stroke-width="2"/>
+<text x="137.9" y="59.7" text-anchor="start" class="svg-lbl-bold svg-halo" style="fill:#047857">Ours · 一次生成</text>
+<text x="137.9" y="73.7" text-anchor="start" class="svg-small svg-halo">70.75% · 1,172 tok (1.00×)</text>
+<text x="270.3" y="215.4" text-anchor="end" class="svg-small svg-halo" style="fill:#b45309">TEA 原生 31.5%</text>
+<text x="268.3" y="109.3" text-anchor="end" class="svg-lbl svg-halo" style="fill:#b45309">TEA (R2) +排版</text>
+<text x="268.3" y="123.3" text-anchor="end" class="svg-small svg-halo">65.50% · 3,252 tok (2.77×)</text>
+<text x="372.2" y="163.4" text-anchor="end" class="svg-small svg-halo" style="fill:#7c3aed">SGA 原生 47.0%</text>
+<text x="374.2" y="71.3" text-anchor="middle" class="svg-lbl svg-halo" style="fill:#7c3aed">SGA (R2 论文复现) +排版</text>
+<text x="374.2" y="85.3" text-anchor="middle" class="svg-small svg-halo">65.50% · 6,375 tok (5.44×)</text>
+<text x="485.0" y="183.5" text-anchor="end" class="svg-small svg-halo" style="fill:#1d4ed8">Code2Video 原生 41.0%</text>
+<text x="509.0" y="74.1" text-anchor="start" class="svg-lbl svg-halo" style="fill:#1d4ed8">Code2Video (R2) +排版</text>
+<text x="509.0" y="88.1" text-anchor="start" class="svg-small svg-halo">68.25% · 13,430 tok (11.46×)</text>
+<text x="732.2" y="321.0" text-anchor="end" class="svg-small svg-halo" style="fill:#0e7490">PIVOT 原生 0.0%</text>
+<text x="734.2" y="266.2" text-anchor="end" class="svg-lbl svg-halo" style="fill:#0e7490">PIVOT (N=99 分层) +排版</text>
+<text x="734.2" y="280.2" text-anchor="end" class="svg-small svg-halo">2.02% · 68,763 tok (58.65×)</text>
+<text x="627.8" y="257.3" text-anchor="end" class="svg-small svg-halo" style="fill:#be185d">ManimAgent 原生 19.0%</text>
+<text x="637.8" y="156.9" text-anchor="middle" class="svg-lbl svg-halo" style="fill:#be185d">ManimAgent (N=100 分层) +排版</text>
+<text x="637.8" y="170.9" text-anchor="middle" class="svg-small svg-halo">40.00% · 34,497 tok (29.42×)</text>
 </svg></div>
 </div>
 
@@ -1855,6 +1909,28 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
           <td class="num">[+25.0, +36.5]</td>
           <td class="num" class="sig-pos">2.5e-21</td>
         </tr><tr>
+          <td>vs PIVOT (Raw) (N=99)</td>
+          <td class="num">99*</td>
+          <td class="num">76 / 0+23 / 0</td>
+          <td class="num" class="sig-pos">+76.77 pp</td>
+          <td class="num">[+68.7, +84.8]</td>
+          <td class="num" class="sig-pos">2.6e-23</td>
+          <td class="num">82 / 0+17 / 0</td>
+          <td class="num" class="sig-pos">+82.83 pp</td>
+          <td class="num">[+75.8, +89.9]</td>
+          <td class="num" class="sig-pos">4.1e-25</td>
+        </tr><tr>
+          <td>vs PIVOT + 排版模块 (N=99)</td>
+          <td class="num">99*</td>
+          <td class="num">74 / 2+23 / 0</td>
+          <td class="num" class="sig-pos">+74.75 pp</td>
+          <td class="num">[+65.7, +82.8]</td>
+          <td class="num" class="sig-pos">1.1e-22</td>
+          <td class="num">78 / 4+16 / 1</td>
+          <td class="num" class="sig-pos">+77.78 pp</td>
+          <td class="num">[+68.7, +85.9]</td>
+          <td class="num" class="sig-pos">2.6e-22</td>
+        </tr><tr>
           <td>vs ManimAgent (Raw) (N=100)</td>
           <td class="num">100*</td>
           <td class="num">62 / 15+19 / 4</td>
@@ -1886,7 +1962,7 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
     <button type="button" class="mini-btn active" onclick="showWtlChart('joint', this)">综合合格率 (Joint)</button>
     <button type="button" class="mini-btn" onclick="showWtlChart('sp', this)">空间排版通过率 (SpatialPass)</button>
   </div>
-  <div id="wtl-chart-joint"><svg class="pub-svg" viewBox="0 0 880 484" role="img" aria-label="逐题配对胜/平/负（综合合格率 Joint，Ours · 一次生成 vs 对手，同批配对）">
+  <div id="wtl-chart-joint"><svg class="pub-svg" viewBox="0 0 880 544" role="img" aria-label="逐题配对胜/平/负（综合合格率 Joint，Ours · 一次生成 vs 对手，同批配对）">
 <text x="230" y="16" class="svg-title">逐题配对胜/平/负（综合合格率 Joint，Ours · 一次生成 vs 对手，同批配对）</text>
 <rect x="230" y="24" width="12" height="10" rx="2" fill="#047857"/>
 <text x="246" y="33" class="svg-small">仅本文通过 (Ours 胜)</text>
@@ -1989,23 +2065,37 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
 <text x="528.3" y="390" text-anchor="middle" class="svg-inbar-dk">197</text>
 <text x="684.5" y="390" text-anchor="middle" class="svg-inbar">58</text>
 <text x="728.0" y="390" class="svg-small" style="fill:#047857">+21.8pp (p=8.8e-10)*</text>
-<text x="220" y="420" text-anchor="end" class="svg-lbl">vs ManimAgent (Raw) (N=100)</text>
-<rect x="230.0" y="406" width="303.8" height="20" fill="#047857"/>
-<rect x="533.8" y="406" width="166.6" height="20" fill="#e2e8f0"/>
-<rect x="700.4" y="406" width="19.6" height="20" fill="#dc2626"/>
-<text x="381.9" y="420" text-anchor="middle" class="svg-inbar">62</text>
-<text x="617.1" y="420" text-anchor="middle" class="svg-inbar-dk">34</text>
-<text x="728.0" y="420" class="svg-small" style="fill:#047857">+58.0pp (p=2.1e-14)*</text>
-<text x="220" y="450" text-anchor="end" class="svg-lbl">vs ManimAgent + 排版模块 (N=100)</text>
-<rect x="230.0" y="436" width="215.6" height="20" fill="#047857"/>
-<rect x="445.6" y="436" width="240.1" height="20" fill="#e2e8f0"/>
-<rect x="685.7" y="436" width="34.3" height="20" fill="#dc2626"/>
-<text x="337.8" y="450" text-anchor="middle" class="svg-inbar">44</text>
-<text x="565.6" y="450" text-anchor="middle" class="svg-inbar-dk">49</text>
-<text x="702.9" y="450" text-anchor="middle" class="svg-inbar">7</text>
-<text x="728.0" y="450" class="svg-small" style="fill:#047857">+37.0pp (p=1.2e-07)*</text>
+<text x="220" y="420" text-anchor="end" class="svg-lbl">vs PIVOT (Raw) (N=99)</text>
+<rect x="230.0" y="406" width="376.2" height="20" fill="#047857"/>
+<rect x="606.2" y="406" width="113.8" height="20" fill="#e2e8f0"/>
+<rect x="720.0" y="406" width="0.0" height="20" fill="#dc2626"/>
+<text x="418.1" y="420" text-anchor="middle" class="svg-inbar">76</text>
+<text x="663.1" y="420" text-anchor="middle" class="svg-inbar-dk">23</text>
+<text x="728.0" y="420" class="svg-small" style="fill:#047857">+76.8pp (p=2.6e-23)*</text>
+<text x="220" y="450" text-anchor="end" class="svg-lbl">vs PIVOT + 排版模块 (N=99)</text>
+<rect x="230.0" y="436" width="366.3" height="20" fill="#047857"/>
+<rect x="596.3" y="436" width="123.7" height="20" fill="#e2e8f0"/>
+<rect x="720.0" y="436" width="0.0" height="20" fill="#dc2626"/>
+<text x="413.1" y="450" text-anchor="middle" class="svg-inbar">74</text>
+<text x="658.1" y="450" text-anchor="middle" class="svg-inbar-dk">25</text>
+<text x="728.0" y="450" class="svg-small" style="fill:#047857">+74.8pp (p=1.1e-22)*</text>
+<text x="220" y="480" text-anchor="end" class="svg-lbl">vs ManimAgent (Raw) (N=100)</text>
+<rect x="230.0" y="466" width="303.8" height="20" fill="#047857"/>
+<rect x="533.8" y="466" width="166.6" height="20" fill="#e2e8f0"/>
+<rect x="700.4" y="466" width="19.6" height="20" fill="#dc2626"/>
+<text x="381.9" y="480" text-anchor="middle" class="svg-inbar">62</text>
+<text x="617.1" y="480" text-anchor="middle" class="svg-inbar-dk">34</text>
+<text x="728.0" y="480" class="svg-small" style="fill:#047857">+58.0pp (p=2.1e-14)*</text>
+<text x="220" y="510" text-anchor="end" class="svg-lbl">vs ManimAgent + 排版模块 (N=100)</text>
+<rect x="230.0" y="496" width="215.6" height="20" fill="#047857"/>
+<rect x="445.6" y="496" width="240.1" height="20" fill="#e2e8f0"/>
+<rect x="685.7" y="496" width="34.3" height="20" fill="#dc2626"/>
+<text x="337.8" y="510" text-anchor="middle" class="svg-inbar">44</text>
+<text x="565.6" y="510" text-anchor="middle" class="svg-inbar-dk">49</text>
+<text x="702.9" y="510" text-anchor="middle" class="svg-inbar">7</text>
+<text x="728.0" y="510" class="svg-small" style="fill:#047857">+37.0pp (p=1.2e-07)*</text>
 </svg></div>
-  <div id="wtl-chart-sp" style="display:none"><svg class="pub-svg" viewBox="0 0 880 484" role="img" aria-label="逐题配对胜/平/负（空间排版通过率 SpatialPass，Ours vs 对手，同批配对）">
+  <div id="wtl-chart-sp" style="display:none"><svg class="pub-svg" viewBox="0 0 880 544" role="img" aria-label="逐题配对胜/平/负（空间排版通过率 SpatialPass，Ours vs 对手，同批配对）">
 <text x="230" y="16" class="svg-title">逐题配对胜/平/负（空间排版通过率 SpatialPass，Ours vs 对手，同批配对）</text>
 <rect x="230" y="24" width="12" height="10" rx="2" fill="#047857"/>
 <text x="246" y="33" class="svg-small">仅本文通过 (Ours 胜)</text>
@@ -2107,22 +2197,36 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
 <text x="550.3" y="390" text-anchor="middle" class="svg-inbar-dk">219</text>
 <text x="702.2" y="390" text-anchor="middle" class="svg-inbar">29</text>
 <text x="728.0" y="390" class="svg-small" style="fill:#047857">+30.8pp (p=2.5e-21)*</text>
-<text x="220" y="420" text-anchor="end" class="svg-lbl">vs ManimAgent (Raw) (N=100)</text>
-<rect x="230.0" y="406" width="323.4" height="20" fill="#047857"/>
-<rect x="553.4" y="406" width="137.2" height="20" fill="#e2e8f0"/>
-<rect x="690.6" y="406" width="29.4" height="20" fill="#dc2626"/>
-<text x="391.7" y="420" text-anchor="middle" class="svg-inbar">66</text>
-<text x="622.0" y="420" text-anchor="middle" class="svg-inbar-dk">28</text>
-<text x="705.3" y="420" text-anchor="middle" class="svg-inbar">6</text>
-<text x="728.0" y="420" class="svg-small" style="fill:#047857">+60.0pp (p=7.3e-14)*</text>
-<text x="220" y="450" text-anchor="end" class="svg-lbl">vs ManimAgent + 排版模块 (N=100)</text>
-<rect x="230.0" y="436" width="230.3" height="20" fill="#047857"/>
-<rect x="460.3" y="436" width="220.5" height="20" fill="#e2e8f0"/>
-<rect x="680.8" y="436" width="39.2" height="20" fill="#dc2626"/>
-<text x="345.1" y="450" text-anchor="middle" class="svg-inbar">47</text>
-<text x="570.5" y="450" text-anchor="middle" class="svg-inbar-dk">45</text>
-<text x="700.4" y="450" text-anchor="middle" class="svg-inbar">8</text>
-<text x="728.0" y="450" class="svg-small" style="fill:#047857">+39.0pp (p=8.0e-08)*</text>
+<text x="220" y="420" text-anchor="end" class="svg-lbl">vs PIVOT (Raw) (N=99)</text>
+<rect x="230.0" y="406" width="405.9" height="20" fill="#047857"/>
+<rect x="635.9" y="406" width="84.1" height="20" fill="#e2e8f0"/>
+<rect x="720.0" y="406" width="0.0" height="20" fill="#dc2626"/>
+<text x="432.9" y="420" text-anchor="middle" class="svg-inbar">82</text>
+<text x="677.9" y="420" text-anchor="middle" class="svg-inbar-dk">17</text>
+<text x="728.0" y="420" class="svg-small" style="fill:#047857">+82.8pp (p=4.1e-25)*</text>
+<text x="220" y="450" text-anchor="end" class="svg-lbl">vs PIVOT + 排版模块 (N=99)</text>
+<rect x="230.0" y="436" width="386.1" height="20" fill="#047857"/>
+<rect x="616.1" y="436" width="99.0" height="20" fill="#e2e8f0"/>
+<rect x="715.1" y="436" width="4.9" height="20" fill="#dc2626"/>
+<text x="423.0" y="450" text-anchor="middle" class="svg-inbar">78</text>
+<text x="665.6" y="450" text-anchor="middle" class="svg-inbar-dk">20</text>
+<text x="728.0" y="450" class="svg-small" style="fill:#047857">+77.8pp (p=2.6e-22)*</text>
+<text x="220" y="480" text-anchor="end" class="svg-lbl">vs ManimAgent (Raw) (N=100)</text>
+<rect x="230.0" y="466" width="323.4" height="20" fill="#047857"/>
+<rect x="553.4" y="466" width="137.2" height="20" fill="#e2e8f0"/>
+<rect x="690.6" y="466" width="29.4" height="20" fill="#dc2626"/>
+<text x="391.7" y="480" text-anchor="middle" class="svg-inbar">66</text>
+<text x="622.0" y="480" text-anchor="middle" class="svg-inbar-dk">28</text>
+<text x="705.3" y="480" text-anchor="middle" class="svg-inbar">6</text>
+<text x="728.0" y="480" class="svg-small" style="fill:#047857">+60.0pp (p=7.3e-14)*</text>
+<text x="220" y="510" text-anchor="end" class="svg-lbl">vs ManimAgent + 排版模块 (N=100)</text>
+<rect x="230.0" y="496" width="230.3" height="20" fill="#047857"/>
+<rect x="460.3" y="496" width="220.5" height="20" fill="#e2e8f0"/>
+<rect x="680.8" y="496" width="39.2" height="20" fill="#dc2626"/>
+<text x="345.1" y="510" text-anchor="middle" class="svg-inbar">47</text>
+<text x="570.5" y="510" text-anchor="middle" class="svg-inbar-dk">45</text>
+<text x="700.4" y="510" text-anchor="middle" class="svg-inbar">8</text>
+<text x="728.0" y="510" class="svg-small" style="fill:#047857">+39.0pp (p=8.0e-08)*</text>
 </svg></div>
 </div>
 </div>
@@ -2323,7 +2427,7 @@ footer { padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-alig
           <td><a href="https://aclanthology.org/2026.emnlp-main.1096/" target="_blank" rel="noopener">论文</a> · <a href="https://github.com/Chloe-mxxxxc/Pedagogy-Guided-Generative-Video-Tutors-for-STEM-Learning" target="_blank" rel="noopener">GitHub</a></td>
           <td>官方开源</td>
           <td>同底座全量可比</td>
-          <td class="td-running">运行中（10 题同屏对比已就绪，余量评测中）</td>
+          <td>分层评测已出数 (N=99 分层评测，余量续跑中)</td>
           <td>教学法引导多镜头故事板 + 逐镜头代码生成/重叠检查/报错修补（约 14–20 次 LLM 调用 + 6–10 次试渲染）。</td>
         </tr><tr>
           <td><strong>ManimAgent (Paper2Manim)</strong></td>

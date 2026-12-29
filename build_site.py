@@ -186,7 +186,7 @@ def svg_chart3_pareto():
         if "SGA" in lbl: return (-8, -26, "middle")
         if "Code2Video" in lbl: return (14, -14, "start")
         if "ManimAgent" in lbl: return (0, -26, "middle")
-        if "PIVOT" in lbl: return (-12, 16, "end")
+        if "PIVOT" in lbl: return (-8, -44, "end")
         return (-10, -18, "end")
 
     # First draw all connectors and markers underneath text labels
