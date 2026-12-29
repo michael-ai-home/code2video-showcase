@@ -1,11 +1,11 @@
-﻿Method,Venue,Inference,Status,RealRen_pct,SpatialPass_pct,Joint_pct,Overlap_pct,OOB_pct,uTD,uPADVC,SubstantiveGeom
-SenseNova-27B 原始基座,行业开源底座 (2026),1× 单次生成,done,60.25,49.0,23.25,24.0,32.0,0.1544,0.0364,5.43
-TEA (TheoremExplainAgent),ACL 2025 Main (Oral),2 轮报错修补 + 试渲染,done,87.5,39.0,31.5,33.0,38.25,0.206,0.0524,6.52
-Code2Video (第 1 轮),ICML 2026 Main,1 轮 6×6 网格 VLM 反馈,done,87.5,46.25,38.75,36.0,28.75,0.2499,0.0678,6.39
-Code2Video (第 2 轮),ICML 2026 Main,2 轮 6×6 网格 VLM 反馈,done,87.5,48.5,41.0,37.25,24.75,0.2736,0.073,6.13
-SGA (论文复现),EMNLP 2026 Findings*,2 轮干跑几何审计修补,done,87.25,54.75,47.0,34.0,14.5,0.2979,0.0846,6.42
-PIVOT,EMNLP 2026 Main,多镜头故事板 + 试渲染修补,running,,,,,,,,
-ManimAgent,EMNLP 2026 Main,多智能体 + VLM + 冻结记忆库,running,,,,,,,,
-Ours · 仅加排版（零训练）,本文（仅确定性排版）,1× 单次生成,done,60.5,78.0,45.5,16.5,0.0,0.3219,0.0916,5.27
-Ours · 无视觉奖励对照,本文（零 VLM 对照）,1× 单次生成,done,83.25,81.5,66.5,16.25,0.0,0.4766,0.1668,4.68
-Ours · 一次生成,本文完整方法（双信号 RLVR）,1× 单次生成,done,85.75,84.0,70.75,13.75,0.0,0.5176,0.1661,4.15
+﻿Method,Venue,Inference,Status,Cohort_N,RealRen_pct,SpatialPass_pct,Joint_pct,Overlap_pct,OOB_pct,uTD,uPADVC,SubstantiveGeom
+SenseNova-27B 原始基座,行业开源底座 (2026),1× 单次生成,done,400,60.25,49.0,23.25,24.0,32.0,0.1544,0.0364,5.43
+TEA (TheoremExplainAgent),ACL 2025 Main (Oral),2 轮报错修补 + 试渲染,done,400,87.5,39.0,31.5,33.0,38.25,0.206,0.0524,6.52
+Code2Video (第 1 轮),ICML 2026 Main,1 轮 6×6 网格 VLM 反馈,done,400,87.5,46.25,38.75,36.0,28.75,0.2499,0.0678,6.39
+Code2Video (第 2 轮),ICML 2026 Main,2 轮 6×6 网格 VLM 反馈,done,400,87.5,48.5,41.0,37.25,24.75,0.2736,0.073,6.13
+SGA (论文复现),EMNLP 2026 Findings*,2 轮干跑几何审计修补,done,400,87.25,54.75,47.0,34.0,14.5,0.2979,0.0846,6.42
+PIVOT,EMNLP 2026 Main,多镜头故事板 + 试渲染修补,running,0,,,,,,,,
+ManimAgent,EMNLP 2026 Main,多智能体 + VLM + 冻结记忆库,running,0,,,,,,,,
+Ours · 仅加排版（零训练）,本文（仅确定性排版）,1× 单次生成,done,400,60.5,78.0,45.5,16.5,0.0,0.3219,0.0916,5.27
+Ours · 无视觉奖励对照,本文（零 VLM 对照）,1× 单次生成,done,400,83.25,81.5,66.5,16.25,0.0,0.4766,0.1668,4.68
+Ours · 一次生成,本文完整方法（双信号 RLVR）,1× 单次生成,done,400,85.75,84.0,70.75,13.75,0.0,0.5176,0.1661,4.15

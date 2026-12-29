@@ -72,12 +72,12 @@ def cell_html(val, kind, mark=None, signed=False):
 def svg_chart1_main_bar():
     rows = [r for r in MASTER["tables"]["table01_main_raw"] if r["status"] == "done" and r["joint"] is not None]
     rows = sorted(rows, key=lambda r: r["joint"])
-    w, pad_l, pad_r, pad_t, row_h = 820, 225, 78, 28, 32
+    w, pad_l, pad_r, pad_t, row_h = 840, 250, 88, 28, 32
     h = pad_t + len(rows) * row_h + 36
     plot_w = w - pad_l - pad_r
     max_v = 80.0
     parts = [f'<svg class="pub-svg" viewBox="0 0 {w} {h}" role="img" aria-label="表 1 主实验综合合格率柱状图">']
-    parts.append(f'<text x="{pad_l}" y="16" class="svg-title">PRISM-Fresh400 综合合格率 (Joint = 出片 ∧ 排版通过, N=400, 同 27B 底座)</text>')
+    parts.append(f'<text x="{pad_l}" y="16" class="svg-title">PRISM-Fresh400 综合合格率 (Joint = 出片 ∧ 排版通过, 同 27B 底座)</text>')
     for tick in (0, 20, 40, 60, 80):
         x = pad_l + plot_w * tick / max_v
         parts.append(f'<line x1="{x:.1f}" y1="{pad_t}" x2="{x:.1f}" y2="{h-26}" stroke="#e2e8f0" stroke-width="1"/>')
@@ -85,9 +85,10 @@ def svg_chart1_main_bar():
     for idx, r in enumerate(rows):
         y = pad_t + idx * row_h + 6
         bw = plot_w * r["joint"] / max_v
-        fill = "#047857" if r["is_ours"] else ("#1d4ed8" if "Ours" in r["label"] else "#64748b")
+        fill = "#047857" if r["is_ours"] else ("#1d4ed8" if "Ours" in r["label"] else ("#0e7490" if r.get("is_partial") else "#64748b"))
         lbl_cls = "svg-lbl-bold" if r["is_ours"] else "svg-lbl"
-        parts.append(f'<text x="{pad_l-10}" y="{y+15}" text-anchor="end" class="{lbl_cls}">{esc(r["label"])}</text>')
+        short_lbl = r["label"].replace("分层评测，余量续跑中", "分层")
+        parts.append(f'<text x="{pad_l-10}" y="{y+15}" text-anchor="end" class="{lbl_cls}">{esc(short_lbl)}</text>')
         parts.append(f'<rect x="{pad_l}" y="{y}" width="{bw:.1f}" height="20" rx="3" fill="{fill}"/>')
         parts.append(f'<text x="{pad_l + bw + 6:.1f}" y="{y+15}" class="{lbl_cls}">{r["joint"]:.2f}%</text>')
     parts.append("</svg>")
@@ -96,7 +97,7 @@ def svg_chart1_main_bar():
 
 def svg_chart2_layout_uplift():
     rows = [r for r in MASTER["tables"]["table02_same_layout"] if r["status"] == "done" and r.get("raw_joint") is not None]
-    w, pad_l, pad_r, pad_t, row_h = 820, 215, 95, 34, 38
+    w, pad_l, pad_r, pad_t, row_h = 840, 240, 105, 34, 38
     h = pad_t + len(rows) * row_h + 36
     plot_w = w - pad_l - pad_r
     max_v = 80.0
@@ -110,27 +111,36 @@ def svg_chart2_layout_uplift():
         y = pad_t + idx * row_h + 18
         x0 = pad_l + plot_w * r["raw_joint"] / max_v
         x1 = pad_l + plot_w * r["joint"] / max_v
-        col = "#047857" if r["is_ours"] else "#1d4ed8"
+        col = "#047857" if r["is_ours"] else ("#0e7490" if r.get("is_partial") else "#1d4ed8")
         lbl_cls = "svg-lbl-bold" if r["is_ours"] else "svg-lbl"
-        parts.append(f'<text x="{pad_l-10}" y="{y+4}" text-anchor="end" class="{lbl_cls}">{esc(r["label"])}</text>')
+        short_lbl = r["label"].replace("分层评测，余量续跑中", "分层")
+        parts.append(f'<text x="{pad_l-10}" y="{y+4}" text-anchor="end" class="{lbl_cls}">{esc(short_lbl)}</text>')
         parts.append(f'<line x1="{x0:.1f}" y1="{y}" x2="{x1:.1f}" y2="{y}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>')
         parts.append(f'<circle cx="{x0:.1f}" cy="{y}" r="5" fill="#ffffff" stroke="{col}" stroke-width="2"/>')
         parts.append(f'<circle cx="{x1:.1f}" cy="{y}" r="5.5" fill="{col}"/>')
         parts.append(f'<text x="{x0:.1f}" y="{y-9}" text-anchor="middle" class="svg-small">{r["raw_joint"]:.1f}%</text>')
-        parts.append(f'<text x="{x1+10:.1f}" y="{y+4}" class="{lbl_cls}">{r["joint"]:.2f}% (+{r["uplift_pp"]:.1f}pp)</text>')
+        sign_u = "+" if (r["uplift_pp"] or 0) >= 0 else ""
+        parts.append(f'<text x="{max(x0, x1)+10:.1f}" y="{y+4}" class="{lbl_cls}">{r["joint"]:.2f}% ({sign_u}{r["uplift_pp"]:.1f}pp)</text>')
     parts.append("</svg>")
     return "\n".join(parts)
 
 
 def svg_chart3_pareto():
     """Pareto Scatter: Exact Total Tokens (log x) vs Joint % (both Raw and +Layout points)."""
-    rows = [r for r in MASTER["tables"]["table05_cost_pareto"] if r["status"] == "done"]
+    rows = [r for r in MASTER["tables"]["table05_cost_pareto"] if r["status"] == "done" and r.get("total_tok")]
     import math
     w, h = 860, 365
     pl, pr, pt, pb = 68, 42, 42, 48
     pw, ph = w - pl - pr, h - pt - pb
-    x_min, x_max = math.log10(800), math.log10(22000)
-    y_min, y_max = 24.0, 82.0
+    max_tok = max(r["total_tok"] for r in rows)
+    x_upper = max(22000, max_tok * 1.65)
+    x_min, x_max = math.log10(800), math.log10(x_upper)
+    min_y_val = min(
+        [r["raw_joint"] for r in rows if r.get("raw_joint") is not None] +
+        [r["det_joint"] for r in rows if r.get("det_joint") is not None] + [30.0]
+    )
+    y_min = max(0.0, math.floor((min_y_val - 6.0) / 10.0) * 10.0)
+    y_max = 82.0
 
     def sx(tok): return pl + pw * (math.log10(tok) - x_min) / (x_max - x_min)
     def sy(val): return pt + ph * (1.0 - (val - y_min) / (y_max - y_min))
@@ -138,66 +148,75 @@ def svg_chart3_pareto():
     parts = [f'<svg class="pub-svg" viewBox="0 0 {w} {h}" role="img" aria-label="表 5 推理 Token 开销与综合合格率帕累托前沿">']
     parts.append(f'<text x="{pl}" y="20" class="svg-title">单题实测总 Token（对数坐标）vs 综合合格率（圆点：+Layout；菱形：原生输出）</text>')
     # Grid
-    for yt in (30, 40, 50, 60, 70, 80):
+    yt_start = int(math.ceil(y_min / 10.0) * 10)
+    for yt in range(yt_start, 81, 10):
         y = sy(yt)
         parts.append(f'<line x1="{pl}" y1="{y:.1f}" x2="{w-pr}" y2="{y:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
         parts.append(f'<text x="{pl-10}" y="{y+4:.1f}" text-anchor="end" class="svg-tick">{yt}%</text>')
-    for xt in (1000, 2000, 4000, 8000, 15000):
+    xt_cands = [1000, 2000, 4000, 8000, 15000, 30000, 60000, 120000]
+    for xt in [t for t in xt_cands if t <= x_upper * 0.96]:
         x = sx(xt)
         parts.append(f'<line x1="{x:.1f}" y1="{pt}" x2="{x:.1f}" y2="{h-pb}" stroke="#e2e8f0" stroke-width="1"/>')
         parts.append(f'<text x="{x:.1f}" y="{h-pb+18}" text-anchor="middle" class="svg-tick">{xt:,}</text>')
-    parts.append(f'<text x="{pl + pw/2:.1f}" y="{h-8}" text-anchor="middle" class="svg-axis">单题平均总 Token 数（400 题实测均值，对数刻度，越靠左越省）</text>')
+    parts.append(f'<text x="{pl + pw/2:.1f}" y="{h-8}" text-anchor="middle" class="svg-axis">单题平均总 Token 数（实测均值，对数刻度，越靠左越省）</text>')
     parts.append(f'<text x="16" y="{pt + ph/2:.1f}" text-anchor="middle" transform="rotate(-90 16 {pt + ph/2:.1f})" class="svg-axis">综合合格率 Joint (%)</text>')
 
     # Highlight Pareto-dominant top-left zone lightly
     ox, oy = sx(rows[0]["total_tok"]), sy(rows[0]["det_joint"])
     parts.append(f'<rect x="{pl}" y="{pt}" width="{ox - pl + 20:.1f}" height="{oy - pt + 14:.1f}" fill="#ecfdf5" opacity="0.55"/>')
 
-    # Vertical dashed connectors between raw & +Layout for rivals
-    colors = {
-        "Ours · 一次生成": "#047857",
-        "TEA (R2)": "#b45309",
-        "SGA (R2 论文复现)": "#7c3aed",
-        "Code2Video (R2)": "#1d4ed8",
-        "PIVOT": "#0e7490",
-        "ManimAgent": "#be185d",
-    }
-    short_names = {
-        "TEA (R2)": "TEA",
-        "SGA (R2 论文复现)": "SGA",
-        "Code2Video (R2)": "Code2Video",
-    }
-    lbl_offsets = {
-        "Ours · 一次生成": (14, -6, "start"),
-        "TEA (R2)": (-12, 8, "end"),
-        "SGA (R2 论文复现)": (-18, -24, "middle"),
-        "Code2Video (R2)": (28, -26, "middle"),
-    }
+    def pick_color(lbl):
+        if "Ours" in lbl: return "#047857"
+        if "TEA" in lbl: return "#b45309"
+        if "SGA" in lbl: return "#7c3aed"
+        if "Code2Video" in lbl: return "#1d4ed8"
+        if "PIVOT" in lbl: return "#0e7490"
+        if "ManimAgent" in lbl: return "#be185d"
+        return "#475569"
+
+    def pick_short(lbl):
+        for k in ("TEA", "SGA", "Code2Video", "PIVOT", "ManimAgent"):
+            if k in lbl:
+                return k
+        return lbl
+
+    def pick_offset(lbl):
+        if "Ours" in lbl: return (14, -6, "start")
+        if "TEA" in lbl: return (-12, 8, "end")
+        if "SGA" in lbl: return (-18, -24, "middle")
+        if "Code2Video" in lbl: return (28, -26, "middle")
+        if "PIVOT" in lbl: return (-12, -16, "end")
+        if "ManimAgent" in lbl: return (-12, 16, "end")
+        return (-10, -18, "end")
+
     # First draw all connectors and markers underneath text labels
     for r in rows:
-        col = colors.get(r["label"], "#475569")
+        col = pick_color(r["label"])
         x = sx(r["total_tok"])
-        yd = sy(r["det_joint"])
-        yr = sy(r["raw_joint"])
-        if not r["is_ours"]:
+        yd = sy(r["det_joint"]) if r.get("det_joint") is not None else None
+        yr = sy(r["raw_joint"]) if r.get("raw_joint") is not None else None
+        if not r["is_ours"] and yr is not None and yd is not None:
             parts.append(f'<line x1="{x:.1f}" y1="{yr:.1f}" x2="{x:.1f}" y2="{yd:.1f}" stroke="{col}" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>')
             parts.append(f'<polygon points="{x:.1f},{yr-6:.1f} {x+6:.1f},{yr:.1f} {x:.1f},{yr+6:.1f} {x-6:.1f},{yr:.1f}" fill="#ffffff" stroke="{col}" stroke-width="2"/>')
-        rad = 8 if r["is_ours"] else 6.5
-        parts.append(f'<circle cx="{x:.1f}" cy="{yd:.1f}" r="{rad}" fill="{col}" stroke="#ffffff" stroke-width="2"/>')
+        if yd is not None:
+            rad = 8 if r["is_ours"] else 6.5
+            parts.append(f'<circle cx="{x:.1f}" cy="{yd:.1f}" r="{rad}" fill="{col}" stroke="#ffffff" stroke-width="2"/>')
     # Then draw all labels with crisp white text halos on top
     for r in rows:
-        col = colors.get(r["label"], "#475569")
+        col = pick_color(r["label"])
         x = sx(r["total_tok"])
-        yd = sy(r["det_joint"])
-        yr = sy(r["raw_joint"])
-        if not r["is_ours"]:
-            short_lbl = short_names.get(r["label"], r["label"])
+        yd = sy(r["det_joint"]) if r.get("det_joint") is not None else None
+        yr = sy(r["raw_joint"]) if r.get("raw_joint") is not None else None
+        short_lbl = pick_short(r["label"])
+        if not r["is_ours"] and yr is not None:
             parts.append(f'<text x="{x-10:.1f}" y="{yr+4:.1f}" text-anchor="end" class="svg-small svg-halo" style="fill:{col}">{esc(short_lbl)} 原生 {r["raw_joint"]:.1f}%</text>')
-        dx, dy, anc = lbl_offsets.get(r["label"], (-10, -18, "end"))
-        cls = "svg-lbl-bold svg-halo" if r["is_ours"] else "svg-lbl svg-halo"
-        sub = f'{r["det_joint"]:.2f}% · {r["total_tok"]:,.0f} tok ({r["tok_ratio"]:.2f}×)'
-        parts.append(f'<text x="{x+dx:.1f}" y="{yd+dy:.1f}" text-anchor="{anc}" class="{cls}" style="fill:{col}">{esc(r["label"])}{"" if r["is_ours"] else " +排版"}</text>')
-        parts.append(f'<text x="{x+dx:.1f}" y="{yd+dy+14:.1f}" text-anchor="{anc}" class="svg-small svg-halo">{sub}</text>')
+        if yd is not None:
+            dx, dy, anc = pick_offset(r["label"])
+            cls = "svg-lbl-bold svg-halo" if r["is_ours"] else "svg-lbl svg-halo"
+            disp_lbl = r["label"].replace("分层评测，余量续跑中", "分层")
+            sub = f'{r["det_joint"]:.2f}% · {r["total_tok"]:,.0f} tok ({r["tok_ratio"]:.2f}×)'
+            parts.append(f'<text x="{x+dx:.1f}" y="{yd+dy:.1f}" text-anchor="{anc}" class="{cls}" style="fill:{col}">{esc(disp_lbl)}{"" if r["is_ours"] else " +排版"}</text>')
+            parts.append(f'<text x="{x+dx:.1f}" y="{yd+dy+14:.1f}" text-anchor="{anc}" class="svg-small svg-halo">{sub}</text>')
     parts.append("</svg>")
     return "\n".join(parts)
 
@@ -238,10 +257,10 @@ def svg_chart4_400_stacked():
 
 def svg_chart5_wtl(metric="joint"):
     rows = MASTER["tables"]["table10_paired_wtl"]
-    w, pl, pr, pt, row_h = 860, 210, 160, 42, 30
+    w, pl, pr, pt, row_h = 880, 230, 160, 42, 30
     h = pt + len(rows) * row_h + 22
     pw = w - pl - pr
-    title = "逐题配对胜/平/负（综合合格率 Joint，Ours · 一次生成 vs 对手，N=400）" if metric == "joint" else "逐题配对胜/平/负（空间排版通过率 SpatialPass，Ours vs 对手，N=400）"
+    title = "逐题配对胜/平/负（综合合格率 Joint，Ours · 一次生成 vs 对手，同批配对）" if metric == "joint" else "逐题配对胜/平/负（空间排版通过率 SpatialPass，Ours vs 对手，同批配对）"
     parts = [f'<svg class="pub-svg" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(title)}">']
     parts.append(f'<text x="{pl}" y="16" class="svg-title">{esc(title)}</text>')
     lx = pl
@@ -251,13 +270,14 @@ def svg_chart5_wtl(metric="joint"):
         lx += 165
     for idx, r in enumerate(rows):
         y = pt + idx * row_h + 4
+        denom = float(r.get("n") or 400)
         win = r[f"{metric}_win"]
         tie = r[f"{metric}_tie_pass"] + r[f"{metric}_tie_fail"]
         los = r[f"{metric}_loss"]
         dpp = r[f"{metric}_delta_pp"]
         pstr = r[f"{metric}_p_str"]
         sig = "*" if r[f"{metric}_sig"] else ""
-        w1, w2, w3 = pw * win / 400.0, pw * tie / 400.0, pw * los / 400.0
+        w1, w2, w3 = pw * win / denom, pw * tie / denom, pw * los / denom
         parts.append(f'<text x="{pl-10}" y="{y+14}" text-anchor="end" class="svg-lbl">vs {esc(r["opponent"])}</text>')
         parts.append(f'<rect x="{pl:.1f}" y="{y}" width="{w1:.1f}" height="20" fill="#047857"/>')
         parts.append(f'<rect x="{pl+w1:.1f}" y="{y}" width="{w2:.1f}" height="20" fill="#e2e8f0"/>')
@@ -405,13 +425,15 @@ def build_tables_html():
 
     # --- Table 1 ---
     t1 = T["table01_main_raw"]
-    m1_ren = rank_marks([r["ren"] for r in t1], True)
-    m1_sp  = rank_marks([r["sp"] for r in t1], True)
-    m1_jnt = rank_marks([r["joint"] for r in t1], True)
-    m1_ov  = rank_marks([r["ov"] for r in t1], False)
-    m1_oob = rank_marks([r["oob"] for r in t1], False)
-    m1_td  = rank_marks([r["utd"] for r in t1], True)
-    m1_pv  = rank_marks([r["upadvc"] for r in t1], True)
+    # Rank strictly among full N=400 arms so partial-cohort rows (N<400) never distort N=400 best/2nd bolding
+    def full_vals(rows, k): return [None if r.get("is_partial") else r[k] for r in rows]
+    m1_ren = rank_marks(full_vals(t1, "ren"), True)
+    m1_sp  = rank_marks(full_vals(t1, "sp"), True)
+    m1_jnt = rank_marks(full_vals(t1, "joint"), True)
+    m1_ov  = rank_marks(full_vals(t1, "ov"), False)
+    m1_oob = rank_marks(full_vals(t1, "oob"), False)
+    m1_td  = rank_marks(full_vals(t1, "utd"), True)
+    m1_pv  = rank_marks(full_vals(t1, "upadvc"), True)
     b1 = []
     for i, r in enumerate(t1):
         tr_cls = ' class="row-ours"' if r["is_ours"] else (' class="row-running"' if r["status"] != "done" else "")
@@ -440,12 +462,12 @@ def build_tables_html():
 
     # --- Table 2 ---
     t2 = T["table02_same_layout"]
-    m2_jnt = rank_marks([r["joint"] for r in t2], True)
-    m2_ren = rank_marks([r["ren"] for r in t2], True)
-    m2_sp  = rank_marks([r["sp"] for r in t2], True)
-    m2_ov  = rank_marks([r["ov"] for r in t2], False)
-    m2_td  = rank_marks([r["utd"] for r in t2], True)
-    m2_pv  = rank_marks([r["upadvc"] for r in t2], True)
+    m2_jnt = rank_marks(full_vals(t2, "joint"), True)
+    m2_ren = rank_marks(full_vals(t2, "ren"), True)
+    m2_sp  = rank_marks(full_vals(t2, "sp"), True)
+    m2_ov  = rank_marks(full_vals(t2, "ov"), False)
+    m2_td  = rank_marks(full_vals(t2, "utd"), True)
+    m2_pv  = rank_marks(full_vals(t2, "upadvc"), True)
     b2 = []
     for i, r in enumerate(t2):
         tr_cls = ' class="row-ours"' if r["is_ours"] else (' class="row-running"' if r["status"] != "done" else "")
@@ -595,36 +617,104 @@ def build_tables_html():
         extra_bottom=f'<div class="chart-card">{svg_chart4_400_stacked()}</div>',
     ))
 
-    # --- Table 7 ---
+    # --- Table 7 (Expanded N=100 Stratified Blind Visual Audit + N=24 Archive) ---
     t7 = T["table07_blind_audit"]
+    t7_meta = T.get("table07_blind_meta") or {}
+    t7_arch = T.get("table07_blind24_archive")
     m7_sw = rank_marks([r["solo_wins"] for r in t7], True)
     m7_or = rank_marks([r["overall_ren"] for r in t7], True)
     m7_oa = rank_marks([r["overall_all"] for r in t7], True)
+    m7_co = rank_marks([r["correct_ren"] for r in t7], True)
     m7_rd = rank_marks([r["readab_ren"] for r in t7], True)
     m7_ae = rank_marks([r["aesthet_ren"] for r in t7], True)
     m7_pd = rank_marks([r["pedagogy_ren"] for r in t7], True)
     m7_so = rank_marks([r["severe_overlap_n"] for r in t7], False)
+    m7_bg = rank_marks([r.get("bogus_geom_n") for r in t7], False)
     b7 = []
     for i, r in enumerate(t7):
         tr_cls = ' class="row-ours"' if r["is_ours"] else ""
+        sw_extra = f' <span style="color:var(--muted);font-size:11px">({r["solo_wins_diagram"]}图/{r["solo_wins_ppt"]}文)</span>' if r.get("solo_wins_diagram") is not None else ""
         b7.append(f"""<tr{tr_cls}>
           <td>{esc(r["label"])}</td>
-          <td class="num">{r["rendered_n"]} / {r["n"]}</td>
-          <td class="num">{cell_html(r["solo_wins"], "int", m7_sw.get(i))}</td>
+          <td class="num">{r["rendered_n"]}/{r["n"]}</td>
+          <td class="num">{cell_html(r["solo_wins"], "int", m7_sw.get(i))}{sw_extra}</td>
           <td class="num">{cell_html(r["overall_ren"], "f2", m7_or.get(i))}</td>
           <td class="num">{cell_html(r["overall_all"], "f2", m7_oa.get(i))}</td>
-          <td class="num">{fmt_num(r["correct_ren"], "f2")}</td>
+          <td class="num">{cell_html(r["correct_ren"], "f2", m7_co.get(i))}</td>
+          <td class="num">{fmt_num(r.get("complete_ren"), "f2")}</td>
           <td class="num">{cell_html(r["readab_ren"], "f2", m7_rd.get(i))}</td>
+          <td class="num">{fmt_num(r.get("graph_rel_ren"), "f2")}</td>
           <td class="num">{cell_html(r["aesthet_ren"], "f2", m7_ae.get(i))}</td>
+          <td class="num">{fmt_num(r["dynamics_ren"], "f2")}</td>
           <td class="num">{cell_html(r["pedagogy_ren"], "f2", m7_pd.get(i))}</td>
           <td class="num">{cell_html(r["severe_overlap_n"], "int", m7_so.get(i))}</td>
+          <td class="num">{cell_html(r.get("bogus_geom_n"), "int", m7_bg.get(i))}</td>
+          <td class="num">{r.get("raw_markup_n", 0)}</td>
           <td class="num">{r["ppt_text_only_n"]}</td>
         </tr>""")
+
+    extra_t7 = ""
+    if t7_meta.get("paired_stats") and t7_meta.get("stratified"):
+        ps7 = t7_meta["paired_stats"]
+        st7 = t7_meta["stratified"]
+        q4 = st7["by_quartile"]["Q4"]
+        disj24 = st7["overlap_sensitivity"]["disjoint_from_blind24"]
+        disj_demo = st7["overlap_sensitivity"]["disjoint_from_showcase_demos"]
+        p_lines = []
+        for opp_k, opp_n in [("Ours_R2B2_det_vs_TEA_R2_det", "TEA R2"), ("Ours_R2B2_det_vs_SGA_R2_det", "SGA R2"), ("Ours_R2B2_det_vs_C2V_R2_det", "Code2Video R2")]:
+            if opp_k in ps7:
+                a = ps7[opp_k]["all_n"]
+                b = ps7[opp_k]["both_rendered"]
+                p_lines.append(
+                    f"<li><strong>vs {opp_n} +排版</strong>：全题 N={a['n']} 均差 {a['mean_diff']:+.2f}（95% CI [{a['ci95'][0]:+.2f}, {a['ci95'][1]:+.2f}]，Wilcoxon p={a['wilcoxon_p']:.3f}，Sign p={a['sign_test_p']:.3f}）；"
+                    f"双出片配对 N={b['n']} 均差 <strong>{b['mean_diff']:+.2f}</strong>（95% CI [{b['ci95'][0]:+.2f}, {b['ci95'][1]:+.2f}]，Wilcoxon p={b['wilcoxon_p']:.3f}）</li>"
+                )
+        extra_t7 += f"""
+<div class="card-box" style="margin-top:12px;font-size:13px">
+  <h4 style="margin:0 0 6px;font-size:14px">N={t7[0]['n']} 盲审配对统计检验、分桶亮点与去重叠敏感性</h4>
+  <ul style="margin:0 0 6px 18px;padding:0;line-height:1.6">{''.join(p_lines)}</ul>
+  <p style="margin:0;color:var(--ink-2);line-height:1.6">
+    <strong>高难子集 Q4（N=25）：</strong>Ours 独胜 <strong>{q4['solo_wins']['Ours_R2B2_det']}/25</strong>（TEA {q4['solo_wins']['TEA_R2_det']} / SGA {q4['solo_wins']['SGA_R2_det']} / Code2Video {q4['solo_wins']['C2V_R2_det']}），全题均分 <strong>{q4['overall_all']['Ours_R2B2_det']:.2f}</strong> 领先全部对手（2.86–3.17）。<br/>
+    <strong>去重叠稳健性：</strong>剔除与原 N=24 重合的 7 题后（N={disj24['n']}），Ours 仍独胜 <strong>{disj24['solo_wins']['Ours_R2B2_det']} 题</strong>（vs 12/9/6）；剔除与展示页重合的 4 题后（N={disj_demo['n']}），Ours 独胜 <strong>{disj_demo['solo_wins']['Ours_R2B2_det']} 题</strong>（vs 12/9/6）。
+  </p>
+</div>"""
+
+    if t7_arch:
+        b7a = "".join(
+            f'<tr{" class=\"row-ours\"" if r["is_ours"] else ""}><td>{esc(r["label"])}</td><td class="num">{r["rendered_n"]}/{r["n"]}</td>'
+            f'<td class="num">{r["solo_wins"]}</td><td class="num">{fmt_num(r["overall_ren"], "f2")}</td><td class="num">{fmt_num(r["overall_all"], "f2")}</td>'
+            f'<td class="num">{fmt_num(r["readab_ren"], "f2")}</td><td class="num">{fmt_num(r["aesthet_ren"], "f2")}</td><td class="num">{fmt_num(r["pedagogy_ren"], "f2")}</td>'
+            f'<td class="num">{r["severe_overlap_n"]}</td><td class="num">{r["ppt_text_only_n"]}</td></tr>'
+            for r in t7_arch
+        )
+        extra_t7 += f"""
+<details class="glossary" style="margin-top:10px;margin-bottom:0">
+  <summary>历史归档：早期 N=24 盲审对照表（点击展开）</summary>
+  <div class="table-wrap" style="margin-top:8px">
+    <table class="booktabs">
+      <thead><tr><th>方法</th><th class="num">已出片</th><th class="num">独胜</th><th class="num">已渲染均分</th><th class="num">全题均分</th><th class="num">可读性</th><th class="num">美观度</th><th class="num">教学清晰度</th><th class="num">严重重叠</th><th class="num">纯文字页</th></tr></thead>
+      <tbody>{b7a}</tbody>
+    </table>
+  </div>
+</details>"""
+
+    ours7 = next(r for r in t7 if r["is_ours"])
+    rivals7_wins = sum(r["solo_wins"] for r in t7 if not r["is_ours"])
+    t7_takeaway = (
+        f"在 N={ours7['n']}（50 EN + 50 ZH，Q1–Q4 均衡）分层匿名盲审中，Ours · 一次生成斩获 <strong>{ours7['solo_wins']}/{ours7['n']} 题独胜</strong>"
+        f"（其中 {ours7['solo_wins_diagram']}/{ours7['solo_wins']} = {ours7['solo_wins_diagram']/max(1,ours7['solo_wins'])*100:.1f}% 为实图动画、仅 {ours7['solo_wins_ppt']} 题为纯文字页），"
+        f"超过三家多轮顶会基线独胜之和（{ours7['solo_wins']} vs {rivals7_wins}，平局 {t7_meta.get('tie_n', 0)} 题）；"
+        f"在成功出片样本上综合均分（{ours7['overall_ren']:.2f}）、正确性（{ours7['correct_ren']:.2f}）、可读性（{ours7['readab_ren']:.2f}）、美观度（{ours7['aesthet_ren']:.2f}）与教学清晰度（{ours7['pedagogy_ren']:.2f}）全部居首，"
+        f"错图率降至 1/85（1.2%，仅为对手 6–7 题的 1/6），零裸标记（0/85），严重重叠最低（19/85）。"
+        f"同时如实报告权衡：因 1× 单次生成比多轮重试少出片 3–4 题（85 vs 88–89），未出片计 0 的全题均分为 {ours7['overall_all']:.2f}（vs 对手 3.16–3.29，Wilcoxon p ≥ 0.53 无显著差异），且纯文字页略多（37 vs 32–33）。"
+        f"注：{esc(notes['blind_footnote'])}"
+    )
     blocks.append(wrap_table(
-        "table-7", 7, f"独立视觉盲审评测（相同排版模块四方法匿名打分，当前 N={t7[0]['n']}）", "table07_blind_audit.csv",
-        ["方法", "已出片", "独胜题数 ↑", "已渲染均分 ↑", "全题均分(未出片=0) ↑", "知识正确性", "可读性 ↑", "美观度 ↑", "教学清晰度 ↑", "严重重叠 ↓", "纯文字页"],
+        "table-7", 7, f"扩大分层独立视觉盲审评测（相同排版模块四方法匿名打分，N={t7[0]['n']}）", "table07_blind_audit.csv",
+        ["方法", "已出片", "独胜 (图/文) ↑", "已渲染均分 ↑", "全题均分 ↑", "正确 ↑", "完整", "可读 ↑", "图相关", "美观 ↑", "动态", "教学 ↑", "重重叠 ↓", "错图 ↓", "裸标记 ↓", "纯文页"],
         "".join(b7),
-        f"在成功出片样本上，Ours · 一次生成在综合均分（3.44）、可读性（4.00）、美观度（3.30）、教学清晰度（3.45）、独胜题数（10/{t7[0]['n']}）及低严重重叠（2/{t7[0]['n']}）上均居首位；但因该抽样子集中本文有 4 题未出片（对手仅 1 题未出片），全题计 0 均分中 Code2Video +Layout（3.13）高于本文（2.87），此处如实并列呈现。注：{esc(notes['blind_footnote'])}",
+        t7_takeaway,
+        extra_bottom=extra_t7,
     ))
 
     # --- Table 8 ---
@@ -697,8 +787,10 @@ def build_tables_html():
         sc = f"[{r['sp_ci95'][0]:+.1f}, {r['sp_ci95'][1]:+.1f}]" if r["sp_ci95"] else "—"
         jsig = ' class="sig-pos"' if (r["joint_sig"] and r["joint_delta_pp"] > 0) else ""
         ssig = ' class="sig-pos"' if (r["sp_sig"] and r["sp_delta_pp"] > 0) else ""
+        n_txt = f"{r['n']}*" if r.get("is_partial") else str(r["n"])
         b10.append(f"""<tr>
           <td>vs {esc(r["opponent"])}</td>
+          <td class="num">{n_txt}</td>
           <td class="num">{r["joint_win"]} / {r["joint_tie_pass"]}+{r["joint_tie_fail"]} / {r["joint_loss"]}</td>
           <td class="num"{jsig}>{r["joint_delta_pp"]:+.2f} pp</td>
           <td class="num">{jc}</td>
@@ -718,10 +810,10 @@ def build_tables_html():
   <div id="wtl-chart-sp" style="display:none">{svg_chart5_wtl('sp')}</div>
 </div>"""
     blocks.append(wrap_table(
-        "table-10", 10, "逐题配对胜/平/负统计与显著性检验（Ours · 一次生成 vs 各基线，N=400，双侧 McNemar 精确检验）", "table10_paired_wtl.csv",
-        ["对比对象", "Joint 胜/同过+同挂/负", "Joint 净差", "95% CI", "McNemar p", "SP 胜/同过+同挂/负", "SP 净差", "95% CI", "McNemar p"],
+        "table-10", 10, "逐题配对胜/平/负统计与显著性检验（Ours · 一次生成 vs 各基线，同批配对双侧 McNemar 精确检验）", "table10_paired_wtl.csv",
+        ["对比对象", "配对题数 N", "Joint 胜/同过+同挂/负", "Joint 净差", "95% CI", "McNemar p", "SP 胜/同过+同挂/负", "SP 净差", "95% CI", "McNemar p"],
         "".join(b10),
-        "逐题配对检验严格区分「统计显著胜出」与「数值占优」：面对原生基线与基座 +Layout，Ours 在 Joint 与 SP 两项指标上均达极高显著性（p &lt; 10⁻¹⁰）；面对加装相同排版模块的三篇顶会多轮方法，Ours 在空间通过率上全部统计显著胜出（p=0.0004 / 0.0010 / 0.0248），在综合合格率上保持 +2.50 至 +5.25 pp 数值领先（p=0.092–0.471），同时将推理 Token 削减 2.77×–11.46×。",
+        "逐题配对检验严格区分「统计显著胜出」与「数值占优」（凡 N&lt;400 标 * 者均为同批分层配对 ID 严格对齐检验）：面对原生基线、基座 +Layout 及 PrismaCoder-9B（Raw/+Layout），Ours 在 Joint 与 SP 两项指标上均达极高显著性（p &lt; 10⁻⁹）；面对加装相同排版模块的 TEA / SGA / Code2Video，Ours 在空间通过率上全部统计显著胜出（p=0.0004 / 0.0010 / 0.0248），在综合合格率上保持 +2.50 至 +5.25 pp 数值领先（p=0.092–0.471），同时将推理 Token 削减 2.77×–11.46×。",
         extra_bottom=wtl_chart,
     ))
 
@@ -1118,9 +1210,9 @@ footer {{ padding: 26px 0 40px; color: var(--muted); font-size: 12.8px; text-ali
       <div class="kpi-sub">无需中间试渲染与 VLM；较 Code2Video 省 {k["token_ratio_vs_c2v"]:.2f}×、较 SGA 省 {k["token_ratio_vs_sga"]:.2f}×、较 TEA 省 {k["token_ratio_vs_tea"]:.2f}×</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">{k["completed_top_venue_papers"]} 篇已完测 / {k["running_top_venue_papers"]} 篇补跑中</div>
-      <div class="kpi-lbl">顶会基线与开源模型覆盖</div>
-      <div class="kpi-sub">已完测 TEA / SGA* / Code2Video + {k["completed_oss_models"]} 个开源模型{"（含 PrismaCoder-9B AST 修复重测）" if k.get("pc9b_done") else ""}{("；" + "、".join(k["running_items"]) + " 补跑中") if k.get("running_items") else ""}；N={k["blind_n"]} AI 盲审独胜 {k["blind_ours_solo_wins"]} 题</div>
+      <div class="kpi-val">{k["blind_ours_solo_wins"]}/{k["blind_n"]} 盲审独胜</div>
+      <div class="kpi-lbl">分层盲审与顶会基线覆盖（{k["completed_top_venue_papers"] + k.get("partial_top_venue_papers", 0)} 篇顶会出数）</div>
+      <div class="kpi-sub">N={k["blind_n"]} 盲审独胜 {k["blind_ours_solo_wins"]} 题（{k.get("blind_ours_diagram_wins", 0)} 题实图，超三家多轮基线之和 {k.get("blind_rivals_solo_wins", 0)} 题）；已完测 {k["completed_top_venue_papers"]} 篇顶会 + {k["completed_oss_models"]} 开源模型{("；" + "、".join(k["partial_items"]) + " 分层已出数") if k.get("partial_items") else ""}{("；" + "、".join(k["running_items"]) + " 续跑中") if k.get("running_items") else ""}</div>
     </div>
   </div>
 

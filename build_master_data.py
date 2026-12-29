@@ -14,6 +14,7 @@ import csv
 import json
 import math
 import os
+import random
 from pathlib import Path
 
 SHOWCASE_DIR = Path(__file__).resolve().parent
@@ -64,6 +65,55 @@ def mcnemar_exact_p(b: int, c: int) -> float:
     return min(1.0, 2.0 * s)
 
 
+def bootstrap_diff_ci_pp(diffs: list[int], n_boot: int = 10000, seed: int = 42):
+    """10,000-bootstrap 95% CI in percentage points for paired binary differences."""
+    n = len(diffs)
+    if n == 0:
+        return None
+    rng = random.Random(seed)
+    boots = [sum(diffs[rng.randrange(n)] for _ in range(n)) / n * 100.0 for _ in range(n_boot)]
+    boots.sort()
+    return [round(boots[int(0.025 * n_boot)], 2), round(boots[int(0.975 * n_boot)], 2)]
+
+
+def normalize_new_baseline(obj):
+    """Normalize optional drop-in JSON for PIVOT / ManimAgent (supports N=100/200 partial or N=400 full)."""
+    if not obj:
+        return None
+    raw = obj.get("raw") or (obj.get("modes") or {}).get("raw")
+    det = obj.get("det_full") or (obj.get("modes") or {}).get("det_full")
+    if not raw and not det:
+        return None
+    n = int(obj.get("n_evaluated") or obj.get("n") or (raw or det).get("n") or 0)
+    is_partial = 0 < n < 400
+    cost_src = obj.get("cost") or {}
+    cost = None
+    if cost_src and (cost_src.get("total_tok") or cost_src.get("total_tokens_per_sample")):
+        pt = float(cost_src.get("prompt_tok") or cost_src.get("prompt_tokens_per_sample") or 0.0)
+        ct = float(cost_src.get("comp_tok") or cost_src.get("completion_tokens_per_sample") or 0.0)
+        tt = float(cost_src.get("total_tok") or cost_src.get("total_tokens_per_sample") or (pt + ct))
+        cost = {
+            "llm_calls": round(float(cost_src.get("llm_calls") or cost_src.get("llm_calls_per_sample") or 0.0), 2),
+            "vlm_calls": round(float(cost_src.get("vlm_calls") or cost_src.get("vlm_calls_per_sample") or 0.0), 2),
+            "renders": round(float(cost_src.get("renders") or cost_src.get("manim_renders_per_sample") or 0.0), 2),
+            "prompt_tok": round(pt, 1),
+            "comp_tok": round(ct, 1),
+            "total_tok": round(tt, 1),
+            "gpu_sec": round(float(cost_src.get("gpu_sec") or cost_src.get("gpu_sec_per_sample") or 0.0), 1),
+        }
+    return {
+        "n": n,
+        "is_partial": is_partial,
+        "cohort_tag": f"N={n} 分层评测，余量续跑中" if is_partial else f"N={n}",
+        "raw": raw,
+        "det_full": det,
+        "cost": cost,
+        "per_sample": obj.get("per_sample") or {},
+        "paired_vs_ours": obj.get("paired_vs_ours") or obj.get("paired_comparisons") or {},
+        "note": obj.get("note") or "",
+    }
+
+
 def fmt_pct(x):
     return None if x is None else round(float(x) * 100.0, 2)
 
@@ -103,8 +153,8 @@ def main():
 
     # Optional drop-in overrides when overnight jobs complete
     new_pc9b  = maybe_load_new("prismacoder9b_fixed.json")
-    new_pivot = maybe_load_new("pivot_fresh400.json")
-    new_ma    = maybe_load_new("manimagent_fresh400.json")
+    new_pivot = normalize_new_baseline(maybe_load_new("pivot_fresh400.json"))
+    new_ma    = normalize_new_baseline(maybe_load_new("manimagent_fresh400.json"))
     new_blind = maybe_load_new("blind_audit_100.json")
 
     f400_probs = pool_scan["fresh400"]["problems"]
@@ -139,11 +189,11 @@ def main():
             "joint_pct": round(jnt / n * 100, 2),
         }
 
-    def arm_row(label, venue, rounds, arm_dict, scan_key=None, status="done", is_ours=False, note=""):
+    def arm_row(label, venue, rounds, arm_dict, scan_key=None, status="done", is_ours=False, note="", cohort_n=400, is_partial=False):
         if status != "done" or arm_dict is None:
             return {
                 "label": label, "venue": venue, "rounds": rounds, "status": status,
-                "is_ours": is_ours, "note": note,
+                "is_ours": is_ours, "note": note, "cohort_n": cohort_n, "is_partial": is_partial,
                 "exec": None, "ren": None, "sp": None, "joint": None,
                 "ov": None, "oob": None, "utd": None, "upadvc": None, "sgeom": None,
                 "joint_n": None, "ren_n": None, "sp_n": None,
@@ -154,9 +204,10 @@ def main():
             ss = scan_stats(scan_key)
             jnt = ss["joint_n"] / ss["n"]
             jnt_n = ss["joint_n"]
+        cn = int(arm_dict.get("n") or cohort_n)
         return {
             "label": label, "venue": venue, "rounds": rounds, "status": "done",
-            "is_ours": is_ours, "note": note,
+            "is_ours": is_ours, "note": note, "cohort_n": cn, "is_partial": is_partial or (cn < 400),
             "exec": fmt_pct(arm_dict.get("exec_rate")),
             "ren": fmt_pct(arm_dict.get("render_rate")),
             "sp": fmt_pct(arm_dict.get("spatial_pass_rate")),
@@ -168,41 +219,103 @@ def main():
             "sgeom": fmt_f(arm_dict.get("mean_substantive_geom"), 2),
             "joint_n": int(jnt_n) if jnt_n is not None else None,
             "ren_n": int(arm_dict.get("n_rendered")) if arm_dict.get("n_rendered") is not None else None,
-            "sp_n": int(round(arm_dict["spatial_pass_rate"] * arm_dict.get("n", 400))) if arm_dict.get("spatial_pass_rate") is not None else None,
+            "sp_n": int(round(arm_dict["spatial_pass_rate"] * cn)) if arm_dict.get("spatial_pass_rate") is not None else None,
+        }
+
+    def matched_pair_vs_ours(norm_obj, mode):
+        """Compute exact matched-cohort paired Win/Tie/Loss & McNemar p vs Ours_R2B2_det on exact same IDs."""
+        if not norm_obj:
+            return None
+        # 1. Check precomputed paired stats if present
+        pv = norm_obj["paired_vs_ours"]
+        for k in (f"Ours_27B_R2B2_det_vs_{mode}", mode, f"vs_{mode}"):
+            if k in pv and "joint" in pv[k] and "sp" in pv[k]:
+                return pv[k]
+        # 2. Compute directly from per_sample IDs
+        ps = (norm_obj["per_sample"] or {}).get(mode)
+        if not isinstance(ps, dict) or not ps:
+            return None
+        common_ids = sorted(pid for pid in ps.keys() if pid in f400_probs)
+        if not common_ids:
+            return None
+        n = len(common_ids)
+        jw = jl = jb1 = jb0 = 0
+        sw = sl = sb1 = sb0 = 0
+        j_diffs, s_diffs = [], []
+        for pid in common_ids:
+            o = f400_probs[pid]["arms"]["ours_r2_b2_det"]
+            a = ps[pid]
+            oj = int(o["ren"] == 1 and o["sp"] == 1)
+            os_ = int(o["sp"] == 1)
+            aren = int(bool(a.get("ren", a.get("real_ren_strict", 0))))
+            asp = int(bool(a.get("sp", a.get("sp_strict", 0))))
+            aj = int(a["joint"]) if "joint" in a else int(aren == 1 and asp == 1)
+            if oj == 1 and aj == 0: jw += 1
+            elif oj == 0 and aj == 1: jl += 1
+            elif oj == 1 and aj == 1: jb1 += 1
+            else: jb0 += 1
+            if os_ == 1 and asp == 0: sw += 1
+            elif os_ == 0 and asp == 1: sl += 1
+            elif os_ == 1 and asp == 1: sb1 += 1
+            else: sb0 += 1
+            j_diffs.append(oj - aj)
+            s_diffs.append(os_ - asp)
+        return {
+            "joint": {
+                "n": n, "win": jw, "tie_pass": jb1, "tie_fail": jb0, "loss": jl,
+                "delta_pp": round((jw - jl) / n * 100.0, 2),
+                "ci95_pp": bootstrap_diff_ci_pp(j_diffs),
+                "mcnemar_p": mcnemar_exact_p(jw, jl),
+            },
+            "sp": {
+                "n": n, "win": sw, "tie_pass": sb1, "tie_fail": sb0, "loss": sl,
+                "delta_pp": round((sw - sl) / n * 100.0, 2),
+                "ci95_pp": bootstrap_diff_ci_pp(s_diffs),
+                "mcnemar_p": mcnemar_exact_p(sw, sl),
+            },
         }
 
     # =========================================================================
     # TABLE 1: Main Raw Comparison (SenseNova-27B Backbone, PRISM-Fresh400, N=400)
     # =========================================================================
+    pv_lbl_t1 = f"PIVOT ({new_pivot['cohort_tag']})" if (new_pivot and new_pivot["is_partial"]) else "PIVOT"
+    ma_lbl_t1 = f"ManimAgent ({new_ma['cohort_tag']})" if (new_ma and new_ma["is_partial"]) else "ManimAgent"
     t1 = [
         arm_row("SenseNova-27B 原始基座", "行业开源底座 (2026)", "1× 单次生成", s12["27B_A_raw"], "sn27b_base_raw"),
         arm_row("TEA (TheoremExplainAgent)", "ACL 2025 Main (Oral)", "2 轮报错修补 + 试渲染", f400_arms["TEA_R2_raw"], "tea_raw"),
         arm_row("Code2Video (第 1 轮)", "ICML 2026 Main", "1 轮 6×6 网格 VLM 反馈", f400_arms["C2V_R1_raw"]),
         arm_row("Code2Video (第 2 轮)", "ICML 2026 Main", "2 轮 6×6 网格 VLM 反馈", f400_arms["C2V_R2_raw"], "c2v_raw"),
         arm_row("SGA (论文复现)", "EMNLP 2026 Findings*", "2 轮干跑几何审计修补", f400_arms["SGA_R2_raw"], "sga_raw", note="无官方开源代码，依论文方法严格复现"),
-        arm_row("PIVOT", "EMNLP 2026 Main", "多镜头故事板 + 试渲染修补",
-                new_pivot["raw"] if new_pivot else None, status="done" if new_pivot else "running",
-                note="运行中（今晚补跑）" if not new_pivot else ""),
-        arm_row("ManimAgent", "EMNLP 2026 Main", "多智能体 + VLM + 冻结记忆库",
-                new_ma["raw"] if new_ma else None, status="done" if new_ma else "running",
-                note="运行中（今晚补跑）" if not new_ma else ""),
+        arm_row(pv_lbl_t1, "EMNLP 2026 Main", "多镜头故事板 + 试渲染修补",
+                new_pivot["raw"] if new_pivot else None, status="done" if (new_pivot and new_pivot["raw"]) else "running",
+                cohort_n=new_pivot["n"] if new_pivot else 0, is_partial=bool(new_pivot and new_pivot["is_partial"]),
+                note=(new_pivot["note"] or (f"分层评测 {new_pivot['cohort_tag']}，严格同批配对见表 10" if new_pivot["is_partial"] else "")) if new_pivot else "运行中（今晚补跑）"),
+        arm_row(ma_lbl_t1, "EMNLP 2026 Main", "多智能体 + VLM + 冻结记忆库",
+                new_ma["raw"] if new_ma else None, status="done" if (new_ma and new_ma["raw"]) else "running",
+                cohort_n=new_ma["n"] if new_ma else 0, is_partial=bool(new_ma and new_ma["is_partial"]),
+                note=(new_ma["note"] or (f"分层评测 {new_ma['cohort_tag']}，严格同批配对见表 10" if new_ma["is_partial"] else "")) if new_ma else "运行中（今晚补跑）"),
         arm_row("Ours · 仅加排版（零训练）", "本文（仅确定性排版）", "1× 单次生成", f400_arms["RouteA_det"], "sn27b_base_det"),
         arm_row("Ours · 无视觉奖励对照", "本文（零 VLM 对照）", "1× 单次生成", f400_arms["Ours_R2B1_det"], "ours_r2_b1_det"),
         arm_row("Ours · 一次生成", "本文完整方法（双信号 RLVR）", "1× 单次生成", f400_arms["Ours_R2B2_det"], "ours_r2_b2_det", is_ours=True),
     ]
     write_csv(
         "table01_main_raw.csv",
-        ["Method", "Venue", "Inference", "Status", "RealRen_pct", "SpatialPass_pct", "Joint_pct", "Overlap_pct", "OOB_pct", "uTD", "uPADVC", "SubstantiveGeom"],
-        [[r["label"], r["venue"], r["rounds"], r["status"], r["ren"], r["sp"], r["joint"], r["ov"], r["oob"], r["utd"], r["upadvc"], r["sgeom"]] for r in t1],
+        ["Method", "Venue", "Inference", "Status", "Cohort_N", "RealRen_pct", "SpatialPass_pct", "Joint_pct", "Overlap_pct", "OOB_pct", "uTD", "uPADVC", "SubstantiveGeom"],
+        [[r["label"], r["venue"], r["rounds"], r["status"], r["cohort_n"], r["ren"], r["sp"], r["joint"], r["ov"], r["oob"], r["utd"], r["upadvc"], r["sgeom"]] for r in t1],
     )
 
     # =========================================================================
     # TABLE 2: Same Layout Module Comparison (+Layout, PRISM-Fresh400, N=400)
     # =========================================================================
-    def add_t2_fields(row, raw_joint, arm_key_det):
+    def add_t2_fields(row, raw_joint, arm_key_det, matched_pair=None):
         row["raw_joint"] = raw_joint
         row["uplift_pp"] = round(row["joint"] - raw_joint, 2) if (row["joint"] is not None and raw_joint is not None) else None
-        if arm_key_det and arm_key_det != "Ours_R2B2_det":
+        if matched_pair:
+            row["p_sp_vs_ours"] = fmt_p(matched_pair["sp"]["mcnemar_p"])
+            row["delta_sp_vs_ours"] = matched_pair["sp"]["delta_pp"]
+            row["p_joint_vs_ours"] = fmt_p(matched_pair["joint"]["mcnemar_p"])
+            row["delta_joint_vs_ours"] = matched_pair["joint"]["delta_pp"]
+        elif arm_key_det and arm_key_det != "Ours_R2B2_det":
             c_sp = comp_idx.get(("Ours_R2B2_det", arm_key_det, "sp"))
             c_jn = comp_idx.get(("Ours_R2B2_det", arm_key_det, "joint"))
             if c_sp:
@@ -213,6 +326,11 @@ def main():
                 row["delta_joint_vs_ours"] = round(c_jn["delta"] * 100, 2)
         return row
 
+    pv_pair_det = matched_pair_vs_ours(new_pivot, "det_full")
+    ma_pair_det = matched_pair_vs_ours(new_ma, "det_full")
+    pv_lbl_t2 = f"PIVOT + 排版模块 ({new_pivot['cohort_tag']})" if (new_pivot and new_pivot["is_partial"]) else "PIVOT + 排版模块"
+    ma_lbl_t2 = f"ManimAgent + 排版模块 ({new_ma['cohort_tag']})" if (new_ma and new_ma["is_partial"]) else "ManimAgent + 排版模块"
+
     base_raw_jnt = scan_stats("sn27b_base_raw")["joint_pct"]
     t2 = [
         add_t2_fields(arm_row("SenseNova-27B + 排版模块", "底座 + 确定性排版", "1×", f400_arms["RouteA_det"], "sn27b_base_det"), base_raw_jnt, "RouteA_det"),
@@ -220,14 +338,16 @@ def main():
         add_t2_fields(arm_row("SGA R2 + 排版模块", "EMNLP 2026 Findings* + 排版", "2 轮修补", f400_arms["SGA_R2_det"], "sga_det"), fmt_pct(f400_arms["SGA_R2_raw"]["joint_rate"]), "SGA_R2_det"),
         add_t2_fields(arm_row("Code2Video R1 + 排版模块", "ICML 2026 Main + 排版", "1 轮 VLM", f400_arms["C2V_R1_det"]), fmt_pct(f400_arms["C2V_R1_raw"]["joint_rate"]), "C2V_R1_det"),
         add_t2_fields(arm_row("Code2Video R2 + 排版模块", "ICML 2026 Main + 排版", "2 轮 VLM", f400_arms["C2V_R2_det"], "c2v_det"), fmt_pct(f400_arms["C2V_R2_raw"]["joint_rate"]), "C2V_R2_det"),
-        add_t2_fields(arm_row("PIVOT + 排版模块", "EMNLP 2026 Main + 排版", "多镜头修补",
-                              new_pivot["det_full"] if new_pivot else None, status="done" if new_pivot else "running",
-                              note="运行中（今晚补跑）" if not new_pivot else ""),
-                      fmt_pct(new_pivot["raw"]["joint_rate"]) if new_pivot else None, None),
-        add_t2_fields(arm_row("ManimAgent + 排版模块", "EMNLP 2026 Main + 排版", "多智能体+VLM",
-                              new_ma["det_full"] if new_ma else None, status="done" if new_ma else "running",
-                              note="运行中（今晚补跑）" if not new_ma else ""),
-                      fmt_pct(new_ma["raw"]["joint_rate"]) if new_ma else None, None),
+        add_t2_fields(arm_row(pv_lbl_t2, "EMNLP 2026 Main + 排版", "多镜头修补",
+                              new_pivot["det_full"] if new_pivot else None, status="done" if (new_pivot and new_pivot["det_full"]) else "running",
+                              cohort_n=new_pivot["n"] if new_pivot else 0, is_partial=bool(new_pivot and new_pivot["is_partial"]),
+                              note=(f"同批 {new_pivot['cohort_tag']} 严格配对" if (new_pivot and new_pivot["is_partial"]) else ("运行中（今晚补跑）" if not new_pivot else ""))),
+                      fmt_pct(new_pivot["raw"]["joint_rate"]) if (new_pivot and new_pivot["raw"]) else None, None, matched_pair=pv_pair_det),
+        add_t2_fields(arm_row(ma_lbl_t2, "EMNLP 2026 Main + 排版", "多智能体+VLM",
+                              new_ma["det_full"] if new_ma else None, status="done" if (new_ma and new_ma["det_full"]) else "running",
+                              cohort_n=new_ma["n"] if new_ma else 0, is_partial=bool(new_ma and new_ma["is_partial"]),
+                              note=(f"同批 {new_ma['cohort_tag']} 严格配对" if (new_ma and new_ma["is_partial"]) else ("运行中（今晚补跑）" if not new_ma else ""))),
+                      fmt_pct(new_ma["raw"]["joint_rate"]) if (new_ma and new_ma["raw"]) else None, None, matched_pair=ma_pair_det),
         add_t2_fields(arm_row("Ours · 无视觉奖励对照", "本文（零 VLM）", "1×", f400_arms["Ours_R2B1_det"], "ours_r2_b1_det"), None, "Ours_R2B1_det"),
         add_t2_fields(arm_row("Ours · 一次生成", "本文完整方法", "1×", f400_arms["Ours_R2B2_det"], "ours_r2_b2_det", is_ours=True),
                       scan_stats("ours_r2_b2_raw")["joint_pct"], "Ours_R2B2_det"),
@@ -238,8 +358,8 @@ def main():
     t2[0]["p_joint_vs_ours"] = fmt_p(h27["Joint(Ren&SP)"]["mcnemar_p"])
     write_csv(
         "table02_same_layout.csv",
-        ["Method", "Venue", "Status", "RawJoint_pct", "LayoutJoint_pct", "Uplift_pp", "RealRen_pct", "SpatialPass_pct", "Overlap_pct", "uTD", "uPADVC", "p_SP_vs_Ours", "p_Joint_vs_Ours"],
-        [[r["label"], r["venue"], r["status"], r.get("raw_joint"), r["joint"], r.get("uplift_pp"), r["ren"], r["sp"], r["ov"], r["utd"], r["upadvc"], r.get("p_sp_vs_ours", "—"), r.get("p_joint_vs_ours", "—")] for r in t2],
+        ["Method", "Venue", "Status", "Cohort_N", "RawJoint_pct", "LayoutJoint_pct", "Uplift_pp", "RealRen_pct", "SpatialPass_pct", "Overlap_pct", "uTD", "uPADVC", "p_SP_vs_Ours", "p_Joint_vs_Ours"],
+        [[r["label"], r["venue"], r["status"], r["cohort_n"], r.get("raw_joint"), r["joint"], r.get("uplift_pp"), r["ren"], r["sp"], r["ov"], r["utd"], r["upadvc"], r.get("p_sp_vs_ours", "—"), r.get("p_joint_vs_ours", "—")] for r in t2],
     )
 
     # =========================================================================
@@ -348,19 +468,21 @@ def main():
     c_sga  = recompute_exact_cost("SGA_SymRepair_R2", EXACT_R0_TOKENS["base_prompt"], EXACT_R0_TOKENS["base_completion"])
     c_c2v  = recompute_exact_cost("Code2Video_R2", EXACT_R0_TOKENS["base_prompt"], EXACT_R0_TOKENS["base_completion"])
 
-    def cost_row(label, venue, cobj, raw_jnt, det_jnt, det_sp, status="done", is_ours=False, note=""):
+    def cost_row(label, venue, cobj, raw_jnt, det_jnt, det_sp, status="done", is_ours=False, note="", cohort_n=400, is_partial=False):
         if status != "done" or cobj is None:
             return {
                 "label": label, "venue": venue, "status": status, "is_ours": is_ours, "note": note,
+                "cohort_n": cohort_n, "is_partial": is_partial,
                 "llm_calls": None, "vlm_calls": None, "renders": None,
                 "prompt_tok": None, "comp_tok": None, "total_tok": None, "tok_ratio": None,
                 "gpu_sec": None, "gpu_ratio": None, "raw_joint": None, "det_joint": None, "det_sp": None,
             }
         return {
             "label": label, "venue": venue, "status": "done", "is_ours": is_ours, "note": note,
+            "cohort_n": cohort_n, "is_partial": is_partial,
             **cobj,
-            "tok_ratio": round(cobj["total_tok"] / c_ours["total_tok"], 2),
-            "gpu_ratio": round(cobj["gpu_sec"] / c_ours["gpu_sec"], 2),
+            "tok_ratio": round(cobj["total_tok"] / c_ours["total_tok"], 2) if cobj.get("total_tok") else None,
+            "gpu_ratio": round(cobj["gpu_sec"] / c_ours["gpu_sec"], 2) if cobj.get("gpu_sec") else None,
             "raw_joint": raw_jnt, "det_joint": det_jnt, "det_sp": det_sp,
         }
 
@@ -375,21 +497,25 @@ def main():
                  note="另含 1.56 次/题 Manim 干跑审计"),
         cost_row("Code2Video (R2)", "ICML 2026 Main", c_c2v,
                  fmt_pct(f400_arms["C2V_R2_raw"]["joint_rate"]), fmt_pct(f400_arms["C2V_R2_det"]["joint_rate"]), fmt_pct(f400_arms["C2V_R2_det"]["spatial_pass_rate"])),
-        cost_row("PIVOT", "EMNLP 2026 Main", new_pivot.get("cost") if new_pivot else None,
-                 fmt_pct(new_pivot["raw"]["joint_rate"]) if new_pivot else None,
-                 fmt_pct(new_pivot["det_full"]["joint_rate"]) if new_pivot else None,
-                 fmt_pct(new_pivot["det_full"]["spatial_pass_rate"]) if new_pivot else None,
-                 status="done" if new_pivot else "running", note="运行中（今晚补跑）" if not new_pivot else ""),
-        cost_row("ManimAgent", "EMNLP 2026 Main", new_ma.get("cost") if new_ma else None,
-                 fmt_pct(new_ma["raw"]["joint_rate"]) if new_ma else None,
-                 fmt_pct(new_ma["det_full"]["joint_rate"]) if new_ma else None,
-                 fmt_pct(new_ma["det_full"]["spatial_pass_rate"]) if new_ma else None,
-                 status="done" if new_ma else "running", note="运行中（今晚补跑）" if not new_ma else ""),
+        cost_row(pv_lbl_t1, "EMNLP 2026 Main", new_pivot["cost"] if new_pivot else None,
+                 fmt_pct(new_pivot["raw"]["joint_rate"]) if (new_pivot and new_pivot["raw"]) else None,
+                 fmt_pct(new_pivot["det_full"]["joint_rate"]) if (new_pivot and new_pivot["det_full"]) else None,
+                 fmt_pct(new_pivot["det_full"]["spatial_pass_rate"]) if (new_pivot and new_pivot["det_full"]) else None,
+                 status="done" if (new_pivot and new_pivot["cost"]) else "running",
+                 cohort_n=new_pivot["n"] if new_pivot else 0, is_partial=bool(new_pivot and new_pivot["is_partial"]),
+                 note=(new_pivot["cohort_tag"] if new_pivot["is_partial"] else "") if new_pivot else "运行中（今晚补跑）"),
+        cost_row(ma_lbl_t1, "EMNLP 2026 Main", new_ma["cost"] if new_ma else None,
+                 fmt_pct(new_ma["raw"]["joint_rate"]) if (new_ma and new_ma["raw"]) else None,
+                 fmt_pct(new_ma["det_full"]["joint_rate"]) if (new_ma and new_ma["det_full"]) else None,
+                 fmt_pct(new_ma["det_full"]["spatial_pass_rate"]) if (new_ma and new_ma["det_full"]) else None,
+                 status="done" if (new_ma and new_ma["cost"]) else "running",
+                 cohort_n=new_ma["n"] if new_ma else 0, is_partial=bool(new_ma and new_ma["is_partial"]),
+                 note=(new_ma["cohort_tag"] if new_ma["is_partial"] else "") if new_ma else "运行中（今晚补跑）"),
     ]
     write_csv(
         "table05_cost_pareto.csv",
-        ["Method", "Venue", "Status", "LLM_Calls", "VLM_Calls", "Intermediate_Renders", "Prompt_Tokens", "Completion_Tokens", "Total_Tokens_Exact", "Token_Ratio_vs_Ours", "GPU_Sec_EstR0", "GPU_Ratio_vs_Ours", "Raw_Joint_pct", "Layout_Joint_pct", "Layout_SP_pct"],
-        [[r["label"], r["venue"], r["status"], r["llm_calls"], r["vlm_calls"], r["renders"], r["prompt_tok"], r["comp_tok"], r["total_tok"], r["tok_ratio"], r["gpu_sec"], r["gpu_ratio"], r["raw_joint"], r["det_joint"], r["det_sp"]] for r in t5],
+        ["Method", "Venue", "Status", "Cohort_N", "LLM_Calls", "VLM_Calls", "Intermediate_Renders", "Prompt_Tokens", "Completion_Tokens", "Total_Tokens_Exact", "Token_Ratio_vs_Ours", "GPU_Sec_EstR0", "GPU_Ratio_vs_Ours", "Raw_Joint_pct", "Layout_Joint_pct", "Layout_SP_pct"],
+        [[r["label"], r["venue"], r["status"], r["cohort_n"], r["llm_calls"], r["vlm_calls"], r["renders"], r["prompt_tok"], r["comp_tok"], r["total_tok"], r["tok_ratio"], r["gpu_sec"], r["gpu_ratio"], r["raw_joint"], r["det_joint"], r["det_sp"]] for r in t5],
     )
 
     # =========================================================================
@@ -426,37 +552,64 @@ def main():
     )
 
     # =========================================================================
-    # TABLE 7: Independent Blind Visual Audit (N=24, or N=100 when override lands)
+    # TABLE 7: Independent Blind Visual Audit (Primary N=100 Stratified + N=24 Archive)
     # =========================================================================
-    ba_src = new_blind if new_blind else blind24
-    n_blind = len(ba_src["items"])
     arm_labels_t7 = {
         "TEA_R2_det": ("TEA R2 + 排版模块", False),
         "SGA_R2_det": ("SGA R2 + 排版模块", False),
         "C2V_R2_det": ("Code2Video R2 + 排版模块", False),
         "Ours_R2B2_det": ("Ours · 一次生成", True),
     }
-    t7 = []
-    for ak, (lbl, is_o) in arm_labels_t7.items():
-        vals = [it["arms"][ak] for it in ba_src["items"] if ak in it["arms"]]
-        rvals = [v for v in vals if v.get("rendered")]
-        rn = len(rvals)
-        def m_ren(k): return round(sum(v[k] for v in rvals) / rn, 2) if rn else None
-        def m_all(k): return round(sum(v[k] for v in rvals) / n_blind, 2) if n_blind else None
-        t7.append({
-            "label": lbl, "is_ours": is_o, "n": n_blind, "rendered_n": rn,
-            "solo_wins": int(ba_src["solo_wins"].get(ak, 0)),
-            "overall_ren": m_ren("overall"), "overall_all": m_all("overall"),
-            "correct_ren": m_ren("correct"), "readab_ren": m_ren("readab"),
-            "aesthet_ren": m_ren("aesthet"), "pedagogy_ren": m_ren("pedagogy"),
-            "dynamics_ren": m_ren("dynamics"),
-            "severe_overlap_n": sum(1 for v in vals if v.get("severe_overlap")),
-            "ppt_text_only_n": sum(1 for v in vals if v.get("ppt_text_only")),
-        })
+
+    def compile_blind_rows(src_obj):
+        n_b = len(src_obj["items"])
+        rows_out = []
+        for ak, (lbl, is_o) in arm_labels_t7.items():
+            vals = [it["arms"][ak] for it in src_obj["items"] if ak in it["arms"]]
+            rvals = [v for v in vals if v.get("rendered")]
+            rn = len(rvals)
+            win_items = [it for it in src_obj["items"] if it.get("best_real") == ak]
+            win_ppt = sum(1 for it in win_items if it["arms"][ak].get("ppt_text_only"))
+            win_diag = len(win_items) - win_ppt
+            def m_ren(k): return round(sum(v[k] for v in rvals) / rn, 2) if rn else None
+            def m_all(k): return round(sum(v[k] for v in rvals) / n_b, 2) if n_b else None
+            rows_out.append({
+                "arm_key": ak, "label": lbl, "is_ours": is_o, "n": n_b, "rendered_n": rn,
+                "solo_wins": int(src_obj["solo_wins"].get(ak, 0)),
+                "solo_wins_diagram": win_diag,
+                "solo_wins_ppt": win_ppt,
+                "overall_ren": m_ren("overall"), "overall_all": m_all("overall"),
+                "correct_ren": m_ren("correct"), "complete_ren": m_ren("complete"),
+                "readab_ren": m_ren("readab"), "graph_rel_ren": m_ren("graph_rel"),
+                "aesthet_ren": m_ren("aesthet"), "dynamics_ren": m_ren("dynamics"),
+                "pedagogy_ren": m_ren("pedagogy"),
+                "severe_overlap_n": sum(1 for v in vals if v.get("severe_overlap")),
+                "bogus_geom_n": sum(1 for v in vals if v.get("bogus_or_wrong_geom")),
+                "raw_markup_n": sum(1 for v in vals if v.get("raw_markup")),
+                "ppt_text_only_n": sum(1 for v in vals if v.get("ppt_text_only")),
+            })
+        return rows_out
+
+    ba_src = new_blind if new_blind else blind24
+    n_blind = len(ba_src["items"])
+    t7 = compile_blind_rows(ba_src)
+    t7_archive24 = compile_blind_rows(blind24) if new_blind else None
+    t7_meta = {
+        "n": n_blind,
+        "seed": ba_src.get("seed"),
+        "tie_n": sum(1 for it in ba_src["items"] if it.get("best_real") not in arm_labels_t7),
+        "paired_stats": ba_src.get("paired_stats"),
+        "stratified": ba_src.get("stratified"),
+        "has_archive24": t7_archive24 is not None,
+    }
     write_csv(
         "table07_blind_audit.csv",
-        ["Method", "N", "Rendered_n", "SoloWins", "Overall_RenderedMean", "Overall_AllMean_Unren0", "Correctness", "Readability", "Aesthetics", "Pedagogy", "Dynamics", "SevereOverlap_n", "TextOnlyPPT_n"],
-        [[r["label"], r["n"], r["rendered_n"], r["solo_wins"], r["overall_ren"], r["overall_all"], r["correct_ren"], r["readab_ren"], r["aesthet_ren"], r["pedagogy_ren"], r["dynamics_ren"], r["severe_overlap_n"], r["ppt_text_only_n"]] for r in t7],
+        ["Method", "N", "Rendered_n", "SoloWins", "SoloWins_Diagram", "SoloWins_PPT", "Overall_RenderedMean", "Overall_AllMean_Unren0",
+         "Correctness", "Completeness", "Readability", "GraphRelevance", "Aesthetics", "Dynamics", "Pedagogy",
+         "SevereOverlap_n", "BogusGeom_n", "RawMarkup_n", "TextOnlyPPT_n"],
+        [[r["label"], r["n"], r["rendered_n"], r["solo_wins"], r["solo_wins_diagram"], r["solo_wins_ppt"], r["overall_ren"], r["overall_all"],
+          r["correct_ren"], r["complete_ren"], r["readab_ren"], r["graph_rel_ren"], r["aesthet_ren"], r["dynamics_ren"], r["pedagogy_ren"],
+          r["severe_overlap_n"], r["bogus_geom_n"], r["raw_markup_n"], r["ppt_text_only_n"]] for r in t7],
     )
 
     # =========================================================================
@@ -620,6 +773,23 @@ def main():
                     "sp_delta_pp": cs["delta_pp"], "sp_ci95": cs["ci95_pp"],
                     "sp_p": cs["mcnemar_p"], "sp_p_str": fmt_p(cs["mcnemar_p"]), "sp_sig": cs["mcnemar_p"] < 0.05,
                 })
+    for norm_obj, base_lbl in [(new_pivot, "PIVOT"), (new_ma, "ManimAgent")]:
+        if not norm_obj:
+            continue
+        suf = f" (N={norm_obj['n']})" if norm_obj["is_partial"] else ""
+        for mode, m_lbl in [("raw", f"{base_lbl} (Raw){suf}"), ("det_full", f"{base_lbl} + 排版模块{suf}")]:
+            mp = matched_pair_vs_ours(norm_obj, mode)
+            if mp:
+                cj, cs = mp["joint"], mp["sp"]
+                t10.append({
+                    "opponent": m_lbl, "n": cj["n"], "is_partial": norm_obj["is_partial"],
+                    "joint_win": cj["win"], "joint_tie_pass": cj["tie_pass"], "joint_tie_fail": cj["tie_fail"], "joint_loss": cj["loss"],
+                    "joint_delta_pp": cj["delta_pp"], "joint_ci95": cj["ci95_pp"],
+                    "joint_p": cj["mcnemar_p"], "joint_p_str": fmt_p(cj["mcnemar_p"]), "joint_sig": cj["mcnemar_p"] < 0.05,
+                    "sp_win": cs["win"], "sp_tie_pass": cs["tie_pass"], "sp_tie_fail": cs["tie_fail"], "sp_loss": cs["loss"],
+                    "sp_delta_pp": cs["delta_pp"], "sp_ci95": cs["ci95_pp"],
+                    "sp_p": cs["mcnemar_p"], "sp_p_str": fmt_p(cs["mcnemar_p"]), "sp_sig": cs["mcnemar_p"] < 0.05,
+                })
     write_csv(
         "table10_paired_wtl.csv",
         ["Opponent", "N", "Joint_OursWin", "Joint_TieBothPass", "Joint_TieBothFail", "Joint_OppWin", "Joint_Delta_pp", "Joint_McNemar_p", "Joint_Sig05",
@@ -640,14 +810,20 @@ def main():
     best_det_rival_j = max(fmt_pct(f400_arms["TEA_R2_det"]["joint_rate"]),
                            fmt_pct(f400_arms["SGA_R2_det"]["joint_rate"]),
                            fmt_pct(f400_arms["C2V_R2_det"]["joint_rate"]))
-    # Count distinct completed top-venue papers (never double-counting rounds!)
+    # Count distinct completed vs partial top-venue papers (never double-counting rounds!)
     completed_papers = ["TEA (ACL 2025)", "Code2Video (ICML 2026)", "SGA (EMNLP 2026 Findings*)"]
-    if new_pivot: completed_papers.append("PIVOT (EMNLP 2026)")
-    if new_ma: completed_papers.append("ManimAgent (EMNLP 2026)")
+    partial_papers = []
+    for pname, pobj in [("PIVOT (EMNLP 2026)", new_pivot), ("ManimAgent (EMNLP 2026)", new_ma)]:
+        if pobj and not pobj["is_partial"]:
+            completed_papers.append(pname)
+        elif pobj and pobj["is_partial"]:
+            partial_papers.append(f"{pname} N={pobj['n']}")
     # Check how many completed top-venue papers Ours beats on SP (sig) & Joint (numerical / sig)
     sp_sig_det_rivals = sum(1 for r in t10 if r["opponent"] in ("TEA R2 + 排版模块", "SGA R2 + 排版模块", "Code2Video R2 + 排版模块") and r["sp_sig"] and r["sp_delta_pp"] > 0)
     jnt_sig_raw_rivals = sum(1 for r in t10 if r["opponent"] in ("TEA R2 (Raw)", "SGA R2 (Raw)", "Code2Video R2 (Raw)") and r["joint_sig"] and r["joint_delta_pp"] > 0)
 
+    ours_t7 = next(r for r in t7 if r["is_ours"])
+    rivals_t7_wins = sum(r["solo_wins"] for r in t7 if not r["is_ours"])
     kpis = {
         "ours_joint_pct": ours_jnt,
         "ours_joint_n": f400_arms["Ours_R2B2_det"]["joint_count"],
@@ -663,14 +839,18 @@ def main():
         "token_ratio_vs_tea": round(c_tea["total_tok"] / c_ours["total_tok"], 2),
         "gpu_ratio_vs_c2v": round(c_c2v["gpu_sec"] / c_ours["gpu_sec"], 2),
         "completed_top_venue_papers": len(completed_papers),
+        "partial_top_venue_papers": len(partial_papers),
         "running_top_venue_papers": (0 if new_pivot else 1) + (0 if new_ma else 1),
         "completed_oss_models": 4 if not new_pc9b else 5,
         "pc9b_done": bool(new_pc9b),
         "running_items": [x for x, ok in [("PIVOT", bool(new_pivot)), ("ManimAgent", bool(new_ma)), ("PrismaCoder-9B", bool(new_pc9b))] if not ok],
+        "partial_items": partial_papers,
         "sp_sig_wins_same_layout": sp_sig_det_rivals,
         "joint_sig_wins_raw": jnt_sig_raw_rivals,
         "blind_n": n_blind,
-        "blind_ours_solo_wins": int(ba_src["solo_wins"].get("Ours_R2B2_det", 0)),
+        "blind_ours_solo_wins": ours_t7["solo_wins"],
+        "blind_ours_diagram_wins": ours_t7["solo_wins_diagram"],
+        "blind_rivals_solo_wins": rivals_t7_wins,
         "blind_c2v_solo_wins": int(ba_src["solo_wins"].get("C2V_R2_det", 0)),
     }
 
@@ -690,11 +870,13 @@ def main():
          "diff": "推理期干跑几何审计 + 多轮修补（5.44× Token）；官方未公开仓库，本文按论文算法忠实复现。"},
         {"name": "PIVOT", "venue": "EMNLP 2026 Main", "year": "2026",
          "paper": "https://aclanthology.org/2026.emnlp-main.1096/", "github": "https://github.com/Chloe-mxxxxc/Pedagogy-Guided-Generative-Video-Tutors-for-STEM-Learning",
-         "oss": "官方开源", "comparable": "同底座全量可比", "status": "已完测" if new_pivot else "运行中（今晚补跑 400 题）",
+         "oss": "官方开源", "comparable": "同底座全量可比",
+         "status": (f"分层评测已出数 ({new_pivot['cohort_tag']})" if new_pivot["is_partial"] else f"已完测 (N={new_pivot['n']})") if new_pivot else "运行中（10 题同屏对比已就绪，余量评测中）",
          "diff": "教学法引导多镜头故事板 + 逐镜头代码生成/重叠检查/报错修补（约 14–20 次 LLM 调用 + 6–10 次试渲染）。"},
         {"name": "ManimAgent (Paper2Manim)", "venue": "EMNLP 2026 Main", "year": "2026",
          "paper": "https://aclanthology.org/2026.emnlp-main.2542/", "github": "https://github.com/jwj1342/Paper2Manim",
-         "oss": "官方开源", "comparable": "同底座全量可比（冻结记忆库）", "status": "已完测" if new_ma else "运行中（今晚补跑 400 题）",
+         "oss": "官方开源", "comparable": "同底座全量可比（冻结记忆库）",
+         "status": (f"分层评测已出数 ({new_ma['cohort_tag']})" if new_ma["is_partial"] else f"已完测 (N={new_ma['n']})") if new_ma else "运行中（10 题同屏对比已就绪，余量评测中）",
          "diff": "LangGraph 多智能体 + VLM 视觉修订 + 双通道情景记忆库（非测试集构建后只读冻结，严防数据泄露）。"},
         {"name": "PRISM-Bench", "venue": "NeurIPS 2026 D&B", "year": "2026",
          "paper": "https://arxiv.org/abs/2605.17450", "github": "https://github.com/PRISM-Bench/PRISM",
@@ -739,7 +921,7 @@ def main():
     ]
 
     master = {
-        "schema_version": "3.1",
+        "schema_version": "3.2",
         "exact_r0_tokens": EXACT_R0_TOKENS,
         "kpis": kpis,
         "tables": {
@@ -750,6 +932,8 @@ def main():
             "table05_cost_pareto": t5,
             "table06_400_breakdown": t6,
             "table07_blind_audit": t7,
+            "table07_blind_meta": t7_meta,
+            "table07_blind24_archive": t7_archive24,
             "table08_oss_models": t8,
             "table09_lang_complexity": t9,
             "table10_paired_wtl": t10,
@@ -757,7 +941,11 @@ def main():
         "related_work": related_work,
         "notes": {
             "cost_footnote": "Token 为 400 题实测均值（SenseNova-27B 分词器逐样本统计：输入 240.9 + 基座输出 1,037.6 = 1,278.5；Ours 输出 931.5 -> 总计 1,172.4），首轮 GPU 秒为按实测吞吐估算。",
-            "blind_footnote": f"当前 N={n_blind} 为 AI 独立视觉盲审（禁用训练期使用的 Qwen3.8-27B，匿名打乱四组视频顺序；尚未开展人工评测）；100 题扩样盲审正在补跑。",
+            "blind_footnote": (
+                f"已完成 N={n_blind}（50 英文 + 50 中文，Q1–Q4 各 25 题，固定 seed=20261230）独立 AI 视觉盲审（禁用训练期 Qwen3.8-27B，每题随机匿名置换 Arm A–D）；需如实说明：当前尚未开展人工双盲评测，下文同时保留原始 N=24 盲审归档以供对照。"
+                if new_blind else
+                f"当前 N={n_blind} 为 AI 独立视觉盲审（禁用训练期使用的 Qwen3.8-27B，匿名打乱四组视频顺序；尚未开展人工评测）。"
+            ),
             "sga_footnote": "SGA (EMNLP 2026 Findings) 官方尚未发布开源仓库，本文严格按论文干跑几何审计与两轮修补流程在同底座复现。",
             "prismacoder_footnote": (
                 "初始评测中 PrismaCoder-9B 录得 2.75% 出片率，经核查系 PRISM 默认正则误选空基类 TeachingScene 所致；现已改用 AST 具体场景类选择完成全量 400 题重测（真实出片率 87.50%，Raw 合格率 17.25%，+Layout 合格率 49.00%）。"
