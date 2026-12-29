@@ -77,40 +77,80 @@ def bootstrap_diff_ci_pp(diffs: list[int], n_boot: int = 10000, seed: int = 42):
 
 
 def normalize_new_baseline(obj):
-    """Normalize optional drop-in JSON for PIVOT / ManimAgent (supports N=100/200 partial or N=400 full)."""
+    """Normalize optional drop-in JSON for PIVOT / ManimAgent (supports Track B canonical schema, N=100/200 partial or N=400 full)."""
     if not obj:
         return None
-    raw = obj.get("raw") or (obj.get("modes") or {}).get("raw")
-    det = obj.get("det_full") or (obj.get("modes") or {}).get("det_full")
+    metrics = obj.get("metrics") or obj.get("modes") or {}
+    raw = obj.get("raw") or metrics.get("raw")
+    det = obj.get("det_full") or metrics.get("det_full")
     if not raw and not det:
         return None
+    # Normalize render_rate alias cleanly
+    for d in (raw, det):
+        if isinstance(d, dict) and d.get("render_rate") is None and d.get("real_render_rate") is not None:
+            d["render_rate"] = d["real_render_rate"]
     n = int(obj.get("n_evaluated") or obj.get("n") or (raw or det).get("n") or 0)
     is_partial = 0 < n < 400
-    cost_src = obj.get("cost") or {}
+    cost_src = obj.get("cost_ledger") or obj.get("cost") or {}
     cost = None
-    if cost_src and (cost_src.get("total_tok") or cost_src.get("total_tokens_per_sample")):
-        pt = float(cost_src.get("prompt_tok") or cost_src.get("prompt_tokens_per_sample") or 0.0)
-        ct = float(cost_src.get("comp_tok") or cost_src.get("completion_tokens_per_sample") or 0.0)
-        tt = float(cost_src.get("total_tok") or cost_src.get("total_tokens_per_sample") or (pt + ct))
+    tot_tok = cost_src.get("mean_total_tokens") or cost_src.get("total_tok") or cost_src.get("total_tokens_per_sample")
+    if cost_src and tot_tok:
+        pt = float(cost_src.get("mean_prompt_tokens") or cost_src.get("prompt_tok") or cost_src.get("prompt_tokens_per_sample") or 0.0)
+        ct = float(cost_src.get("mean_completion_tokens") or cost_src.get("comp_tok") or cost_src.get("completion_tokens_per_sample") or 0.0)
+        tt = float(tot_tok or (pt + ct))
         cost = {
-            "llm_calls": round(float(cost_src.get("llm_calls") or cost_src.get("llm_calls_per_sample") or 0.0), 2),
-            "vlm_calls": round(float(cost_src.get("vlm_calls") or cost_src.get("vlm_calls_per_sample") or 0.0), 2),
-            "renders": round(float(cost_src.get("renders") or cost_src.get("manim_renders_per_sample") or 0.0), 2),
+            "llm_calls": round(float(cost_src.get("mean_llm_calls") or cost_src.get("llm_calls") or cost_src.get("llm_calls_per_sample") or 0.0), 2),
+            "vlm_calls": round(float(cost_src.get("mean_vlm_calls") or cost_src.get("vlm_calls") or cost_src.get("vlm_calls_per_sample") or 0.0), 2),
+            "renders": round(float(cost_src.get("mean_render_attempts") or cost_src.get("renders") or cost_src.get("manim_renders_per_sample") or 0.0), 2),
             "prompt_tok": round(pt, 1),
             "comp_tok": round(ct, 1),
             "total_tok": round(tt, 1),
-            "gpu_sec": round(float(cost_src.get("gpu_sec") or cost_src.get("gpu_sec_per_sample") or 0.0), 1),
+            "gpu_sec": round(float(cost_src.get("est_amortized_gpu_sec_per_topic") or cost_src.get("gpu_sec") or cost_src.get("gpu_sec_per_sample") or 0.0), 1),
         }
+
+    # Pre-convert Track B paired_significance into exact matched-cohort paired_vs_ours
+    paired_vs_ours = dict(obj.get("paired_vs_ours") or obj.get("paired_comparisons") or {})
+    method_slug = (obj.get("method") or "").lower()
+    psig = obj.get("paired_significance") or {}
+    ours_m = (obj.get("ours_matched") or {}).get("Ours_SN27B_R2B2_det") or {}
+    if psig and ours_m and n > 0:
+        ours_j_n = int(ours_m.get("joint_count") if ours_m.get("joint_count") is not None else round(ours_m.get("joint_rate", 0) * n))
+        ours_s_n = int(round(ours_m.get("spatial_pass_rate", 0) * n))
+        for mode in ("raw", "det_full"):
+            pk = f"Ours_SN27B_R2B2_det_vs_{method_slug}_{mode}"
+            if pk in psig and "joint" in psig[pk] and "sp" in psig[pk]:
+                def unpack(entry, ours_pos_n):
+                    mc = entry["mcnemar"]
+                    bd = entry["boot_diff"]
+                    win = int(mc["n10"])
+                    loss = int(mc["n01"])
+                    tie_pass = ours_pos_n - win
+                    tie_fail = n - win - loss - tie_pass
+                    assert tie_pass >= 0 and tie_fail >= 0, f"Invalid contingency in {pk}: {win}/{tie_pass}/{tie_fail}/{loss}"
+                    return {
+                        "n": n, "win": win, "tie_pass": tie_pass, "tie_fail": tie_fail, "loss": loss,
+                        "delta_pp": round(float(bd["diff"]) * 100.0, 2),
+                        "ci95_pp": [round(float(bd["ci95_lo"]) * 100.0, 2), round(float(bd["ci95_hi"]) * 100.0, 2)],
+                        "mcnemar_p": float(mc["p_value"]),
+                    }
+                paired_vs_ours[mode] = {
+                    "joint": unpack(psig[pk]["joint"], ours_j_n),
+                    "sp": unpack(psig[pk]["sp"], ours_s_n),
+                }
+
+    live_cnt = obj.get("live_completed_count_all_shards")
+    cohort_tag = f"N={n} 分层评测，余量续跑中" if is_partial else f"N={n}"
+    note_extra = f"同批分层 N={n} 严格配对（全盘已完 {live_cnt}/400 题，余量续跑中）" if (is_partial and live_cnt) else (f"同批分层 N={n} 严格配对" if is_partial else "")
     return {
         "n": n,
         "is_partial": is_partial,
-        "cohort_tag": f"N={n} 分层评测，余量续跑中" if is_partial else f"N={n}",
+        "cohort_tag": cohort_tag,
         "raw": raw,
         "det_full": det,
         "cost": cost,
         "per_sample": obj.get("per_sample") or {},
-        "paired_vs_ours": obj.get("paired_vs_ours") or obj.get("paired_comparisons") or {},
-        "note": obj.get("note") or "",
+        "paired_vs_ours": paired_vs_ours,
+        "note": obj.get("note") or note_extra,
     }
 
 

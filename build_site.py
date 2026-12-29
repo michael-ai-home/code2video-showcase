@@ -87,7 +87,7 @@ def svg_chart1_main_bar():
         bw = plot_w * r["joint"] / max_v
         fill = "#047857" if r["is_ours"] else ("#1d4ed8" if "Ours" in r["label"] else ("#0e7490" if r.get("is_partial") else "#64748b"))
         lbl_cls = "svg-lbl-bold" if r["is_ours"] else "svg-lbl"
-        short_lbl = r["label"].replace("分层评测，余量续跑中", "分层")
+        short_lbl = r["label"].replace("分层评测，余量续跑中", "分层").replace(" + 排版模块", " +排版")
         parts.append(f'<text x="{pad_l-10}" y="{y+15}" text-anchor="end" class="{lbl_cls}">{esc(short_lbl)}</text>')
         parts.append(f'<rect x="{pad_l}" y="{y}" width="{bw:.1f}" height="20" rx="3" fill="{fill}"/>')
         parts.append(f'<text x="{pad_l + bw + 6:.1f}" y="{y+15}" class="{lbl_cls}">{r["joint"]:.2f}%</text>')
@@ -113,7 +113,7 @@ def svg_chart2_layout_uplift():
         x1 = pad_l + plot_w * r["joint"] / max_v
         col = "#047857" if r["is_ours"] else ("#0e7490" if r.get("is_partial") else "#1d4ed8")
         lbl_cls = "svg-lbl-bold" if r["is_ours"] else "svg-lbl"
-        short_lbl = r["label"].replace("分层评测，余量续跑中", "分层")
+        short_lbl = r["label"].replace("分层评测，余量续跑中", "分层").replace(" + 排版模块", " +排版")
         parts.append(f'<text x="{pad_l-10}" y="{y+4}" text-anchor="end" class="{lbl_cls}">{esc(short_lbl)}</text>')
         parts.append(f'<line x1="{x0:.1f}" y1="{y}" x2="{x1:.1f}" y2="{y}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>')
         parts.append(f'<circle cx="{x0:.1f}" cy="{y}" r="5" fill="#ffffff" stroke="{col}" stroke-width="2"/>')
@@ -181,12 +181,12 @@ def svg_chart3_pareto():
         return lbl
 
     def pick_offset(lbl):
-        if "Ours" in lbl: return (14, -6, "start")
-        if "TEA" in lbl: return (-12, 8, "end")
-        if "SGA" in lbl: return (-18, -24, "middle")
-        if "Code2Video" in lbl: return (28, -26, "middle")
-        if "PIVOT" in lbl: return (-12, -16, "end")
-        if "ManimAgent" in lbl: return (-12, 16, "end")
+        if "Ours" in lbl: return (12, -20, "start")
+        if "TEA" in lbl: return (-12, 12, "end")
+        if "SGA" in lbl: return (-8, -26, "middle")
+        if "Code2Video" in lbl: return (14, -14, "start")
+        if "ManimAgent" in lbl: return (-12, -4, "end")
+        if "PIVOT" in lbl: return (-12, 16, "end")
         return (-10, -18, "end")
 
     # First draw all connectors and markers underneath text labels
