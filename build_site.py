@@ -126,19 +126,19 @@ def svg_chart3_pareto():
     """Pareto Scatter: Exact Total Tokens (log x) vs Joint % (both Raw and +Layout points)."""
     rows = [r for r in MASTER["tables"]["table05_cost_pareto"] if r["status"] == "done"]
     import math
-    w, h = 820, 340
-    pl, pr, pt, pb = 68, 42, 34, 48
+    w, h = 860, 365
+    pl, pr, pt, pb = 68, 42, 42, 48
     pw, ph = w - pl - pr, h - pt - pb
-    x_min, x_max = math.log10(800), math.log10(20000)
-    y_min, y_max = 25.0, 78.0
+    x_min, x_max = math.log10(800), math.log10(22000)
+    y_min, y_max = 24.0, 82.0
 
     def sx(tok): return pl + pw * (math.log10(tok) - x_min) / (x_max - x_min)
     def sy(val): return pt + ph * (1.0 - (val - y_min) / (y_max - y_min))
 
     parts = [f'<svg class="pub-svg" viewBox="0 0 {w} {h}" role="img" aria-label="表 5 推理 Token 开销与综合合格率帕累托前沿">']
-    parts.append(f'<text x="{pl}" y="18" class="svg-title">单题实测总 Token（对数坐标）vs 综合合格率（圆点：+Layout；菱形：原生输出）</text>')
+    parts.append(f'<text x="{pl}" y="20" class="svg-title">单题实测总 Token（对数坐标）vs 综合合格率（圆点：+Layout；菱形：原生输出）</text>')
     # Grid
-    for yt in (30, 40, 50, 60, 70):
+    for yt in (30, 40, 50, 60, 70, 80):
         y = sy(yt)
         parts.append(f'<line x1="{pl}" y1="{y:.1f}" x2="{w-pr}" y2="{y:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
         parts.append(f'<text x="{pl-10}" y="{y+4:.1f}" text-anchor="end" class="svg-tick">{yt}%</text>')
@@ -154,13 +154,26 @@ def svg_chart3_pareto():
     parts.append(f'<rect x="{pl}" y="{pt}" width="{ox - pl + 20:.1f}" height="{oy - pt + 14:.1f}" fill="#ecfdf5" opacity="0.55"/>')
 
     # Vertical dashed connectors between raw & +Layout for rivals
-    colors = {"Ours · 一次生成": "#047857", "TEA (R2)": "#b45309", "SGA (R2 论文复现)": "#7c3aed", "Code2Video (R2)": "#1d4ed8"}
-    lbl_offsets = {
-        "Ours · 一次生成": (14, -4, "start"),
-        "TEA (R2)": (12, 4, "start"),
-        "SGA (R2 论文复现)": (12, 4, "start"),
-        "Code2Video (R2)": (-12, -10, "end"),
+    colors = {
+        "Ours · 一次生成": "#047857",
+        "TEA (R2)": "#b45309",
+        "SGA (R2 论文复现)": "#7c3aed",
+        "Code2Video (R2)": "#1d4ed8",
+        "PIVOT": "#0e7490",
+        "ManimAgent": "#be185d",
     }
+    short_names = {
+        "TEA (R2)": "TEA",
+        "SGA (R2 论文复现)": "SGA",
+        "Code2Video (R2)": "Code2Video",
+    }
+    lbl_offsets = {
+        "Ours · 一次生成": (14, -6, "start"),
+        "TEA (R2)": (-12, 8, "end"),
+        "SGA (R2 论文复现)": (-18, -24, "middle"),
+        "Code2Video (R2)": (28, -26, "middle"),
+    }
+    # First draw all connectors and markers underneath text labels
     for r in rows:
         col = colors.get(r["label"], "#475569")
         x = sx(r["total_tok"])
@@ -168,18 +181,23 @@ def svg_chart3_pareto():
         yr = sy(r["raw_joint"])
         if not r["is_ours"]:
             parts.append(f'<line x1="{x:.1f}" y1="{yr:.1f}" x2="{x:.1f}" y2="{yd:.1f}" stroke="{col}" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.7"/>')
-            # Diamond for raw
             parts.append(f'<polygon points="{x:.1f},{yr-6:.1f} {x+6:.1f},{yr:.1f} {x:.1f},{yr+6:.1f} {x-6:.1f},{yr:.1f}" fill="#ffffff" stroke="{col}" stroke-width="2"/>')
-            anc = "end" if r["total_tok"] > 10000 else "start"
-            dx_r = -10 if anc == "end" else 10
-            parts.append(f'<text x="{x+dx_r:.1f}" y="{yr+4:.1f}" text-anchor="{anc}" class="svg-small" fill="{col}">{esc(r["label"])} 原生 {r["raw_joint"]:.1f}%</text>')
         rad = 8 if r["is_ours"] else 6.5
         parts.append(f'<circle cx="{x:.1f}" cy="{yd:.1f}" r="{rad}" fill="{col}" stroke="#ffffff" stroke-width="2"/>')
-        dx, dy, anc = lbl_offsets.get(r["label"], (10, 4, "start"))
-        cls = "svg-lbl-bold" if r["is_ours"] else "svg-lbl"
+    # Then draw all labels with crisp white text halos on top
+    for r in rows:
+        col = colors.get(r["label"], "#475569")
+        x = sx(r["total_tok"])
+        yd = sy(r["det_joint"])
+        yr = sy(r["raw_joint"])
+        if not r["is_ours"]:
+            short_lbl = short_names.get(r["label"], r["label"])
+            parts.append(f'<text x="{x-10:.1f}" y="{yr+4:.1f}" text-anchor="end" class="svg-small svg-halo" style="fill:{col}">{esc(short_lbl)} 原生 {r["raw_joint"]:.1f}%</text>')
+        dx, dy, anc = lbl_offsets.get(r["label"], (-10, -18, "end"))
+        cls = "svg-lbl-bold svg-halo" if r["is_ours"] else "svg-lbl svg-halo"
         sub = f'{r["det_joint"]:.2f}% · {r["total_tok"]:,.0f} tok ({r["tok_ratio"]:.2f}×)'
-        parts.append(f'<text x="{x+dx:.1f}" y="{yd+dy:.1f}" text-anchor="{anc}" class="{cls}" fill="{col}">{esc(r["label"])}{"" if r["is_ours"] else " +排版"}</text>')
-        parts.append(f'<text x="{x+dx:.1f}" y="{yd+dy+14:.1f}" text-anchor="{anc}" class="svg-small">{sub}</text>')
+        parts.append(f'<text x="{x+dx:.1f}" y="{yd+dy:.1f}" text-anchor="{anc}" class="{cls}" style="fill:{col}">{esc(r["label"])}{"" if r["is_ours"] else " +排版"}</text>')
+        parts.append(f'<text x="{x+dx:.1f}" y="{yd+dy+14:.1f}" text-anchor="{anc}" class="svg-small svg-halo">{sub}</text>')
     parts.append("</svg>")
     return "\n".join(parts)
 
@@ -220,7 +238,7 @@ def svg_chart4_400_stacked():
 
 def svg_chart5_wtl(metric="joint"):
     rows = MASTER["tables"]["table10_paired_wtl"]
-    w, pl, pr, pt, row_h = 820, 210, 120, 42, 30
+    w, pl, pr, pt, row_h = 860, 210, 160, 42, 30
     h = pt + len(rows) * row_h + 22
     pw = w - pl - pr
     title = "逐题配对胜/平/负（综合合格率 Joint，Ours · 一次生成 vs 对手，N=400）" if metric == "joint" else "逐题配对胜/平/负（空间排版通过率 SpatialPass，Ours vs 对手，N=400）"
@@ -251,7 +269,7 @@ def svg_chart5_wtl(metric="joint"):
         if w3 > 24:
             parts.append(f'<text x="{pl+w1+w2+w3/2:.1f}" y="{y+14}" text-anchor="middle" class="svg-inbar">{los}</text>')
         p_col = "#047857" if (r[f"{metric}_sig"] and dpp > 0) else "#475569"
-        parts.append(f'<text x="{pl+pw+8:.1f}" y="{y+14}" class="svg-small" fill="{p_col}">{dpp:+.1f}pp (p={pstr}){sig}</text>')
+        parts.append(f'<text x="{pl+pw+8:.1f}" y="{y+14}" class="svg-small" style="fill:{p_col}">{dpp:+.1f}pp (p={pstr}){sig}</text>')
     parts.append("</svg>")
     return "\n".join(parts)
 
@@ -269,7 +287,7 @@ def svg_method_flowchart():
   </defs>
   <!-- Offline Training Band -->
   <rect x="12" y="12" width="896" height="196" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="26" y="34" class="svg-title" fill="#1d4ed8">离线训练期：两轮部署一致的真实渲染强化学习（Residual RLVR · Clipped-GRPO，离线 VLM 仅用于同档排序）</text>
+  <text x="26" y="34" class="svg-title" style="fill:#1d4ed8">离线训练期：两轮部署一致的真实渲染强化学习（Residual RLVR · Clipped-GRPO，离线 VLM 仅用于同档排序）</text>
 
   <rect x="28" y="54" width="132" height="58" rx="6" fill="#ffffff" stroke="#94a3b8"/>
   <text x="94" y="78" text-anchor="middle" class="svg-lbl-bold">讲义题库 (非测试集)</text>
@@ -278,7 +296,7 @@ def svg_method_flowchart():
   <line x1="160" y1="83" x2="192" y2="83" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
 
   <rect x="196" y="48" width="174" height="72" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
-  <text x="283" y="70" text-anchor="middle" class="svg-lbl-bold" fill="#1d4ed8">① 确定性排版封装 (det_full)</text>
+  <text x="283" y="70" text-anchor="middle" class="svg-lbl-bold" style="fill:#1d4ed8">① 确定性排版封装 (det_full)</text>
   <text x="283" y="88" text-anchor="middle" class="svg-small">双语自动折行 + 容器内边距</text>
   <text x="283" y="104" text-anchor="middle" class="svg-small">位似等比视口拟合 s* + AST 检查</text>
 
@@ -292,18 +310,18 @@ def svg_method_flowchart():
   <line x1="600" y1="83" x2="632" y2="83" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
 
   <rect x="636" y="48" width="252" height="72" rx="6" fill="#ecfdf5" stroke="#047857"/>
-  <text x="762" y="70" text-anchor="middle" class="svg-lbl-bold" fill="#047857">③ 词典序分层奖励 + Clipped-GRPO</text>
+  <text x="762" y="70" text-anchor="middle" class="svg-lbl-bold" style="fill:#047857">③ 词典序分层奖励 + Clipped-GRPO</text>
   <text x="762" y="88" text-anchor="middle" class="svg-small">硬门槛：出片 ∧ 零裸标记 ∧ det_full 通过</text>
   <text x="762" y="104" text-anchor="middle" class="svg-small">R = 0.50 + 0.50·r_vlm·s_min (未通过≤0.20)</text>
 
   <!-- Feedback loop arrow -->
   <path d="M 762 120 L 762 166 L 94 166 L 94 114" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr)"/>
   <rect x="290" y="150" width="335" height="28" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="457" y="168" text-anchor="middle" class="svg-small" fill="#1d4ed8">组内归一化优势更新 LoRA + KL 正则 → R1 迭代至 R2 最终策略</text>
+  <text x="457" y="168" text-anchor="middle" class="svg-small" style="fill:#1d4ed8">组内归一化优势更新 LoRA + KL 正则 → R1 迭代至 R2 最终策略</text>
 
   <!-- Online Inference Band -->
   <rect x="12" y="226" width="896" height="102" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
-  <text x="26" y="248" class="svg-title" fill="#047857">在线推理期（Ours · 一次生成）：1× 单次前向生成，零 VLM 评审，无需中间试渲染（均值 1,172.4 Token）</text>
+  <text x="26" y="248" class="svg-title" style="fill:#047857">在线推理期（Ours · 一次生成）：1× 单次前向生成，零 VLM 评审，无需中间试渲染（均值 1,172.4 Token）</text>
 
   <rect x="28" y="262" width="145" height="50" rx="6" fill="#ffffff" stroke="#047857"/>
   <text x="100" y="284" text-anchor="middle" class="svg-lbl-bold">Markdown 讲义输入</text>
@@ -312,7 +330,7 @@ def svg_method_flowchart():
   <line x1="173" y1="287" x2="215" y2="287" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-g)"/>
 
   <rect x="219" y="262" width="215" height="50" rx="6" fill="#ffffff" stroke="#047857"/>
-  <text x="326" y="284" text-anchor="middle" class="svg-lbl-bold" fill="#047857">RLVR 策略模型 (1× 单次生成)</text>
+  <text x="326" y="284" text-anchor="middle" class="svg-lbl-bold" style="fill:#047857">RLVR 策略模型 (1× 单次生成)</text>
   <text x="326" y="300" text-anchor="middle" class="svg-small">已内化清屏、防碰撞与结构化构图</text>
 
   <line x1="434" y1="287" x2="476" y2="287" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-g)"/>
@@ -324,8 +342,8 @@ def svg_method_flowchart():
   <line x1="695" y1="287" x2="737" y2="287" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-g)"/>
 
   <rect x="741" y="262" width="147" height="50" rx="6" fill="#047857"/>
-  <text x="814" y="284" text-anchor="middle" class="svg-lbl-bold" fill="#ffffff">单次渲染出片 MP4</text>
-  <text x="814" y="300" text-anchor="middle" class="svg-small" fill="#d1fae5">无重绘循环 · 确定可复现</text>
+  <text x="814" y="284" text-anchor="middle" class="svg-lbl-white" style="fill:#ffffff">单次渲染出片 MP4</text>
+  <text x="814" y="300" text-anchor="middle" class="svg-small-white" style="fill:#ecfdf5">无重绘循环 · 确定可复现</text>
 </svg>
 """
 
@@ -334,8 +352,8 @@ def svg_inference_compare():
     return """
 <svg class="pub-svg" viewBox="0 0 920 215" role="img" aria-label="多轮推理修补方法与本文单次生成架构对比">
   <rect x="12" y="10" width="896" height="92" rx="7" fill="#fef2f2" stroke="#fecaca"/>
-  <text x="26" y="30" class="svg-lbl-bold" fill="#991b1b">现有主流多轮推理修补范式（TEA / SGA / Code2Video / PIVOT / ManimAgent）</text>
-  <text x="26" y="50" class="svg-small" fill="#7f1d1d">首轮写代码 → 中间试渲染 / 干跑审计 → 抽帧交 VLM / 报错日志 → 第 1 轮重写 → 再试渲染 → 第 2 轮重写 → 最终出片</text>
+  <text x="26" y="30" class="svg-lbl-bold" style="fill:#991b1b">现有主流多轮推理修补范式（TEA / SGA / Code2Video / PIVOT / ManimAgent）</text>
+  <text x="26" y="50" class="svg-small" style="fill:#7f1d1d">首轮写代码 → 中间试渲染 / 干跑审计 → 抽帧交 VLM / 报错日志 → 第 1 轮重写 → 再试渲染 → 第 2 轮重写 → 最终出片</text>
   <rect x="26" y="60" width="110" height="28" rx="4" fill="#ffffff" stroke="#fca5a5"/><text x="81" y="78" text-anchor="middle" class="svg-small">LLM 生成 (R0)</text>
   <text x="148" y="78" class="svg-small">→</text>
   <rect x="164" y="60" width="122" height="28" rx="4" fill="#ffffff" stroke="#fca5a5"/><text x="225" y="78" text-anchor="middle" class="svg-small">中间试渲染 / 审计</text>
@@ -344,17 +362,17 @@ def svg_inference_compare():
   <text x="454" y="78" class="svg-small">→</text>
   <rect x="470" y="60" width="120" height="28" rx="4" fill="#ffffff" stroke="#fca5a5"/><text x="530" y="78" text-anchor="middle" class="svg-small">多轮重写 (R1..Rn)</text>
   <text x="602" y="78" class="svg-small">→</text>
-  <rect x="618" y="60" width="274" height="28" rx="4" fill="#fee2e2" stroke="#f87171"/><text x="755" y="78" text-anchor="middle" class="svg-small" fill="#991b1b">开销放大：2.77× – 11.46× Token + 多次渲染等待</text>
+  <rect x="618" y="60" width="274" height="28" rx="4" fill="#fee2e2" stroke="#f87171"/><text x="755" y="78" text-anchor="middle" class="svg-small" style="fill:#991b1b">开销放大：2.77× – 11.46× Token + 多次渲染等待</text>
 
   <rect x="12" y="114" width="896" height="90" rx="7" fill="#ecfdf5" stroke="#a7f3d0"/>
-  <text x="26" y="134" class="svg-lbl-bold" fill="#047857">本文范式（Ours · 一次生成）：将多轮探索与视觉把关前移至离线训练，推理期单次出片</text>
-  <text x="26" y="154" class="svg-small" fill="#065f46">1× 模型生成 → 确定性排版封装（毫秒级 CPU）→ 单次直接渲染出片（无需中间试渲染，零推理期 VLM 调用）</text>
-  <rect x="26" y="164" width="150" height="28" rx="4" fill="#ffffff" stroke="#047857"/><text x="101" y="182" text-anchor="middle" class="svg-small" fill="#047857">RLVR 策略 (1× 生成)</text>
-  <text x="188" y="182" class="svg-small" fill="#047857">→</text>
+  <text x="26" y="134" class="svg-lbl-bold" style="fill:#047857">本文范式（Ours · 一次生成）：将多轮探索与视觉把关前移至离线训练，推理期单次出片</text>
+  <text x="26" y="154" class="svg-small" style="fill:#065f46">1× 模型生成 → 确定性排版封装（毫秒级 CPU）→ 单次直接渲染出片（无需中间试渲染，零推理期 VLM 调用）</text>
+  <rect x="26" y="164" width="150" height="28" rx="4" fill="#ffffff" stroke="#047857"/><text x="101" y="182" text-anchor="middle" class="svg-small" style="fill:#047857">RLVR 策略 (1× 生成)</text>
+  <text x="188" y="182" class="svg-small" style="fill:#047857">→</text>
   <rect x="204" y="164" width="170" height="28" rx="4" fill="#ffffff" stroke="#047857"/><text x="289" y="182" text-anchor="middle" class="svg-small">确定性排版封装 (ms)</text>
-  <text x="386" y="182" class="svg-small" fill="#047857">→</text>
-  <rect x="402" y="164" width="145" height="28" rx="4" fill="#047857"/><text x="474" y="182" text-anchor="middle" class="svg-small" fill="#ffffff">单次渲染出片</text>
-  <rect x="570" y="164" width="322" height="28" rx="4" fill="#d1fae5" stroke="#34d399"/><text x="731" y="182" text-anchor="middle" class="svg-small" fill="#065f46">仅 1,172.4 Token/题 · 综合合格率 70.75% (27B) / 85.25% (14B)</text>
+  <text x="386" y="182" class="svg-small" style="fill:#047857">→</text>
+  <rect x="402" y="164" width="145" height="28" rx="4" fill="#047857"/><text x="474" y="182" text-anchor="middle" class="svg-lbl-white" style="fill:#ffffff">单次渲染出片</text>
+  <rect x="570" y="164" width="322" height="28" rx="4" fill="#d1fae5" stroke="#34d399"/><text x="731" y="182" text-anchor="middle" class="svg-small" style="fill:#065f46">仅 1,172.4 Token/题 · 综合合格率 70.75% (27B) / 85.25% (14B)</text>
 </svg>
 """
 
@@ -892,7 +910,7 @@ section:last-of-type {{ border-bottom: none; }}
   background: #ffffff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
   display: flex; flex-direction: column;
 }}
-.vtile.is-ours {{ border: 2px solid var(--ours); }}
+.vtile.is-ours {{ border: 1px solid var(--ours); box-shadow: 0 0 0 1.5px var(--ours); }}
 .vtile-top {{
   padding: 7px 10px; border-bottom: 1px solid var(--line); background: var(--surface);
   display: flex; justify-content: space-between; align-items: center; gap: 6px;
@@ -990,7 +1008,10 @@ table.booktabs td.sig-pos {{ color: var(--ours); font-weight: 600; }}
 .svg-title {{ font-size: 13px; font-weight: 700; fill: #0f172a; }}
 .svg-lbl {{ font-size: 12px; fill: #334155; }}
 .svg-lbl-bold {{ font-size: 12px; font-weight: 700; fill: #0f172a; }}
+.svg-lbl-white {{ font-size: 12px; font-weight: 700; fill: #ffffff; }}
 .svg-small {{ font-size: 11px; fill: #475569; }}
+.svg-small-white {{ font-size: 11px; fill: #ecfdf5; }}
+.svg-halo {{ paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }}
 .svg-tick {{ font-size: 11px; fill: #64748b; }}
 .svg-axis {{ font-size: 11.5px; fill: #334155; font-weight: 600; }}
 .svg-inbar {{ font-size: 11px; font-weight: 600; fill: #ffffff; }}
