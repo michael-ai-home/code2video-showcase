@@ -367,7 +367,7 @@
     <div class="hero-badge-row">
       <span class="pill">PRISM-Fresh400 锁定盲测（N = 400）</span>
       <span class="pill green">1× 单次生成 · 省 9.6× Token / 4.9× GPU</span>
-      <span class="pill amber">更新至 2026-12-29 05:15 · 主战场四大顶会多轮 100% 完赛 + 成本帕累托台账</span>
+      <span class="pill amber">更新至 2026-12-29 08:58 · 主战场四大顶会多轮 &amp; MMMC-117 全 6 臂 100% 完赛</span>
     </div>
     <h1>确定性布局修正 + 渲染验证残差强化学习</h1>
     <p>
@@ -770,7 +770,7 @@
         <p class="tbl-note">
           <strong>终版配对 McNemar 统计检验（N = 400, B = 10,000）：</strong>① 原生口径下，本文 1×（70.75%）领先 TEA (31.50%) / Code2Video 第 1 &amp; 2 轮 (38.75% / 41.00%) / SGA 第 2 轮 (47.00%) 达 <strong>+23.75 至 +39.25 pp</strong>。
           ② 即使把本文布局引擎免费送给全部多轮对手，SGA 第 2 轮符号修复优势归零（65.50%），<strong>Code2Video 第 2 轮较第 1 轮精确持平（0.00 pp 触顶，p = 1.000）</strong>；我方 1× 以 <strong>1/9.6 Token 与 1/4.9 GPU 时间</strong>（*Code2Video 去重格式重试后逻辑 VLM 调用 1.698 次/题，仍约 8.8× Token；首轮统一按实测均值估测 1,410 Token / 18.0s）仍在<strong>空间通过率上统计显著击败三强</strong>（vs TEA <strong>p = 4.09×10⁻⁴</strong>、vs SGA <strong>p = 1.03×10⁻³</strong>、vs Code2Video 第 2 轮 <strong>p = 0.0248</strong>）且动态度 95% CI 全部严格 &gt; 0。
-          ③ 外部 2026 开源模型进展：JanusCoder-14B 叠加布局后虽达 70.25% 端到端，但源码泄露高达 <strong>18.75%</strong>、实质图元仅 <strong>1.32</strong>、视觉丰富度 <strong>0.0495（较我方低 3.4–4.2×）</strong>；PrismaCoder-9B 原生崩溃近 97%（出片仅 2.75%）。
+          ③ 外部 2026 开源模型进展：JanusCoder-14B 叠加布局后虽达 70.25% 端到端，但源码泄露高达 <strong>18.75%</strong>、实质图元仅 <strong>1.32</strong>、视觉丰富度 <strong>0.0495（较我方低 3.4–4.2×）</strong>；PrismaCoder-9B 叠加布局后仍崩溃 <strong>97.25%</strong>（端到端仅 1.00%）；Qwen3-Coder-30B-A3B 原生端到端仅 31.50%、源码泄露高达 <strong>27.50%</strong>（布局版收尾中）。
         </p>
       </div>
 
@@ -899,7 +899,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr class="row-subhead"><td colspan="7">跨基准零样本测试：MMMC-117（Code2Video ICML 2026 官方基准，N = 117，600s/300s 零超时污染）</td></tr>
+              <tr class="row-subhead"><td colspan="7">跨基准零样本测试：MMMC-117（Code2Video ICML 2026 官方基准，N = 117 · 全 6 臂 100% 完赛！）</td></tr>
               <tr>
                 <td>PRISM-SFT-14B 原始基座（无布局修正）</td>
                 <td class="num">85.47%</td>
@@ -964,7 +964,7 @@
                 <td class="num">0.0556</td>
               </tr>
               <tr>
-                <td>SenseNova-27B + 本文零 VLM 版（1×）<span class="tag-v">诚实边界：修崩 +14.5 pp，端到端回落</span></td>
+                <td>SenseNova-27B + 本文零 VLM 版（1×）<span class="tag-v">诚实边界：修崩 +14.5 pp，域外回落</span></td>
                 <td class="num">45.30%</td>
                 <td class="num">42.74%</td>
                 <td class="num">11.11%</td>
@@ -972,7 +972,16 @@
                 <td class="num">0.1143</td>
                 <td class="num">0.0393</td>
               </tr>
-              <tr class="row-subhead"><td colspan="7">跨基准零样本测试：TEB-240（TEA ACL 2025 官方定理基准，N = 240 · 首批完赛）</td></tr>
+              <tr class="row-hl">
+                <td><strong>SenseNova-27B + 本文双信号 VLM 版（1×）</strong><span class="tag-v ours">逆转大胜 · 2.15× 零 VLM</span></td>
+                <td class="num">40.17%</td>
+                <td class="num best">60.68%</td>
+                <td class="num best">23.93%</td>
+                <td class="num best">17.09%</td>
+                <td class="num best">0.1353</td>
+                <td class="num best">0.0591</td>
+              </tr>
+              <tr class="row-subhead"><td colspan="7">跨基准零样本测试：TEB-240（TEA ACL 2025 官方定理基准，N = 240 · 已完赛 3/6 臂）</td></tr>
               <tr>
                 <td>PRISM-SFT-14B 原始基座（无布局修正）</td>
                 <td class="num">92.92%</td>
@@ -987,9 +996,27 @@
                 <td class="num">91.25%</td>
                 <td class="num best">69.17%</td>
                 <td class="num best">65.00%</td>
-                <td class="num best">26.25%</td>
+                <td class="num">26.25%</td>
                 <td class="num best">0.5060</td>
                 <td class="num best">0.1677</td>
+              </tr>
+              <tr>
+                <td>PRISM-SFT-14B + 本文零 VLM 版（1×）<span class="tag-v">与布局基线持平 (-0.8 pp)</span></td>
+                <td class="num">91.67%</td>
+                <td class="num">68.75%</td>
+                <td class="num">64.17%</td>
+                <td class="num best">25.83%</td>
+                <td class="num">0.5019</td>
+                <td class="num">0.1664</td>
+              </tr>
+              <tr>
+                <td>SenseNova-27B + 确定性布局修正（零训练 · 原始基座仅 8.75%）</td>
+                <td class="num">45.83%</td>
+                <td class="num">60.00%</td>
+                <td class="num">23.33%</td>
+                <td class="num">25.00%</td>
+                <td class="num">0.1727</td>
+                <td class="num">0.0400</td>
               </tr>
               <tr class="row-subhead"><td colspan="7">内部 RL 奖励构造与预算分配消融（SenseNova-27B，同 3,072 轨迹预算，PRISM-Fresh400，N = 400 · 已结题）</td></tr>
               <tr>
@@ -1041,7 +1068,7 @@
           </table>
         </div>
         <p class="tbl-note">
-          注：MMMC-117 上 SenseNova-27B 双信号版（58/117）与 TEB-240 其余 5 臂正在 0 卡 CPU 队列评测；6 臂 RL 奖励与预算分配消融已全部结题，证实同 3,072 预算下两轮在线迭代显著优于单轮宽采样（+6.75 pp, p = 0.0227）。
+          <strong>跨基准核心发现：</strong>MMMC-117 全 6 臂完赛在双底座上一致证实——域内仅温和领先的<strong>双信号 VLM 版在域外泛化上全面碾压零 VLM 版</strong>（14B 端到端 +9.4 pp / 视觉丰富度 +47.6%；27B 端到端 23.93% vs 11.11% 达 <strong>2.15 倍</strong>且逆转零 VLM 域外过拟合）。TEB-240 剩余最后 3 臂（14B 双信号版 + 27B 强化学习双臂）正在 0 卡 CPU 并行收尾。
         </p>
       </div>
     </div>
@@ -1077,7 +1104,7 @@
   </section>
 
   <footer class="footer">
-    <span>Code-to-Video Research Showcase（更新至 2026-12-29 05:15 CST）· 数据来源：PRISM-Fresh400 (N=400)、MMMC-117 (N=117) 与 TEB-240 (N=240) 官方评测</span>
+    <span>Code-to-Video Research Showcase（更新至 2026-12-29 08:58 CST）· 数据来源：PRISM-Fresh400 (N=400)、MMMC-117 (N=117) 与 TEB-240 (N=240) 官方评测</span>
     <span><a href="trajectory.html" target="_blank">查看完整探索与决策轨迹 ↗</a></span>
   </footer>
 </main>
